@@ -1,0 +1,86 @@
+name: Daily Macro Update & Deploy Pages
+
+on:
+  schedule:
+    # 每天 UTC 00:00 = 北京时间 08:00 自动抓取更新并部署 GitHub Pages
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      force_refresh:
+        description: '强制重新抓取并覆盖当日数据（即使当日已有深度版）'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-daily-macro"
+  cancel-in-progress: false
+
+jobs:
+  update-news:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch Global Top 10 News (Gemini Deep Mode or Top-5 RSS Fallback)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FORCE_REFRESH: ${{ github.event.inputs.force_refresh || 'false' }}
+        run: node scripts/daily_update.mjs
+
+      - name: Commit & Push Updated Daily Archive
+        run: |
+          git config user.name "global-macro-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [[ -n $(git status --porcelain data/) ]]; then
+            git add data/
+            git commit -m "chore(daily): auto-update global macro top 10 ($(date -u +'%Y-%m-%d'))"
+            git push origin HEAD:main
+          else
+            echo "No data changes to commit."
+          fi
+
+  deploy-pages:
+    needs: update-news
+    if: always() && (needs.update-news.result == 'success' || needs.update-news.result == 'skipped')
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

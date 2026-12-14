@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球宏观 · 每日十大焦点看板 | Global Macro Daily</title>
+  <meta name="description" content="每日精选全球关注度与影响力最高的十大真实事件，覆盖地缘政治、经济金融、科技AI、能源产业与娱乐文化，配真实新闻实拍图源、权威信源原文、双视角宏观解读、说人话大白话与交互式宏观术语词典。" />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <!-- Sticky Masthead -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">宏</div>
+        <div class="brand-text">
+          <h1 class="brand-title">全球宏观 · 每日十大焦点看板</h1>
+          <span class="brand-sub">Global Macro Daily · Real Press Intelligence</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Archive Date Switcher -->
+        <div class="select-wrap" title="切换历史归档日期或实时拉取版本">
+          <select id="date-select" class="date-select" aria-label="选择日期归档">
+            <option value="2026-12-14">加载归档中...</option>
+          </select>
+          <span class="select-chevron" aria-hidden="true">▾</span>
+        </div>
+
+        <!-- Focus vs Panorama View Switcher -->
+        <div class="segmented-control" role="tablist" aria-label="视图模式切换">
+          <button id="view-focus-btn" class="seg-btn active" role="tab" aria-selected="true" data-view="focus">聚焦深读</button>
+          <button id="view-panorama-btn" class="seg-btn" role="tab" aria-selected="false" data-view="panorama">全景十条</button>
+        </div>
+
+        <!-- Glossary Drawer Button -->
+        <button id="glossary-btn" class="ctrl-btn" title="打开宏观专业术语速查词典">
+          <span aria-hidden="true">📖</span>
+          <span>术语词典</span>
+        </button>
+
+        <!-- Export Markdown Button -->
+        <button id="export-md-btn" class="ctrl-btn" title="导出或复制 Markdown 宏观笔记">
+          <span aria-hidden="true">⬇</span>
+          <span>导出 MD</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="ctrl-btn icon-only" title="切换浅色 / 深色主题" aria-label="切换浅色或深色主题">
+          <span id="theme-icon" aria-hidden="true">◐</span>
+        </button>
+
+        <!-- One-Click Daily Live Update + Optional Settings -->
+        <div class="update-group">
+          <button id="daily-update-btn" class="ctrl-btn primary" title="一键联网同步最新归档并实时拉取全球五大主流媒体头条（无需手动复制粘贴）">
+            <span id="update-icon" aria-hidden="true">↻</span>
+            <span id="update-label">每日更新</span>
+          </button>
+          <button id="update-settings-btn" class="ctrl-btn settings-btn" title="配置可选 Gemini API Key 与自动化更新说明" aria-label="更新设置">
+            <span aria-hidden="true">⚙</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Macro Pulse Ticker Ribbon -->
+  <section class="pulse-ribbon" aria-label="今日宏观脉搏">
+    <div class="pulse-inner">
+      <div class="pulse-meta">
+        <span id="edition-date-badge" class="edition-badge">2026-12-14</span>
+        <span id="edition-mode-badge" class="edition-badge">深度精编</span>
+      </div>
+      <div id="market-pulse-list" class="pulse-items"></div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <!-- Editor's Lead Summary -->
+    <section class="editor-lead" aria-label="今日宏观总览">
+      <div>
+        <div id="editor-lead-label" class="editor-lead-label">TODAY'S MACRO BRIEFING · 2026年12月14日</div>
+        <p id="editor-lead-text" class="editor-lead-text">正在加载今日全球十大焦点...</p>
+      </div>
+      <div class="lead-hint">
+        <strong>交互提示：</strong>正文带<span style="border-bottom:1.5px dotted var(--term-underline);">虚线下划线</span>的宏观术语支持悬停/轻点弹出防遮挡释义；支持方向键 <code>↑/↓</code> 切换焦点。
+      </div>
+    </section>
+
+    <!-- Focus Deep-Read View -->
+    <section id="focus-view" class="focus-layout" aria-label="聚焦深读视图">
+      <aside class="rail-panel" aria-label="TOP 01 至 TOP 10 排行导航">
+        <div class="rail-header">
+          <span class="rail-title">按全球影响力排序</span>
+          <span id="rail-count" class="rail-count">TOP 01–10</span>
+        </div>
+        <ul id="rail-list" class="rail-list"></ul>
+      </aside>
+
+      <article id="story-detail" class="story-article" aria-live="polite"></article>
+    </section>
+
+    <!-- Panorama All-10 View -->
+    <section id="panorama-view" class="hidden" aria-label="全景十条视图">
+      <div class="panorama-toolbar">
+        <div id="category-filters" class="filter-pills">
+          <button class="filter-pill active" data-filter="all">全部焦点</button>
+          <button class="filter-pill" data-filter="geopolitics">地缘与突发</button>
+          <button class="filter-pill" data-filter="finance">经济金融</button>
+          <button class="filter-pill" data-filter="tech">科技与AI</button>
+          <button class="filter-pill" data-filter="energy">能源产业</button>
+          <button class="filter-pill" data-filter="entertainment">娱乐文化</button>
+        </div>
+        <span id="panorama-counter" class="rail-count"></span>
+      </div>
+      <div id="panorama-grid" class="panorama-grid"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>全球宏观 · 每日十大焦点看板</strong> — 严选真实新闻实拍照片与权威媒体原文信源，严禁 AI 虚构配图。
+      </div>
+      <div>
+        每日北京时间 08:00 通过 GitHub Actions 自动同步更新 ·
+        <a href="https://github.com/mormingchen/global-macro-daily" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Anti-Occlusion Term Popover (防遮挡术语小窗) -->
+  <div id="term-popover" class="term-popover" role="tooltip" aria-hidden="true">
+    <div class="popover-head">
+      <div>
+        <div id="popover-title" class="popover-title"></div>
+        <div id="popover-en" class="popover-en"></div>
+      </div>
+      <button id="popover-close" class="popover-close" aria-label="关闭术语释义">✕</button>
+    </div>
+    <div id="popover-def" class="popover-section"></div>
+    <div id="popover-macro" class="popover-macro"></div>
+    <div class="popover-footer">
+      <span id="popover-cat" class="cat-tag"></span>
+      <button id="popover-open-glossary" class="popover-link">在完整词典中查看 →</button>
+    </div>
+  </div>
+
+  <!-- Shared Overlay Backdrop -->
+  <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+  <!-- Glossary Slide-Over Drawer -->
+  <aside id="glossary-drawer" class="drawer" aria-label="宏观术语速查词典" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">宏观术语速查词典</h2>
+      <button id="glossary-close" class="ctrl-btn icon-only" aria-label="关闭词典">✕</button>
+    </div>
+    <div class="drawer-tools">
+      <input id="glossary-search" class="search-input" type="search" placeholder="搜索中文术语、英文简称（如 DXY、bp、JGB、IMAX）..." />
+      <div id="glossary-cat-pills" class="filter-pills">
+        <button class="filter-pill active" data-gcat="all">全部</button>
+        <button class="filter-pill" data-gcat="货币与财政">货币与财政</button>
+        <button class="filter-pill" data-gcat="地缘与贸易">地缘与贸易</button>
+        <button class="filter-pill" data-gcat="能源与大宗">能源与大宗</button>
+        <button class="filter-pill" data-gcat="科技与资本">科技与资本</button>
+      </div>
+    </div>
+    <div id="glossary-list" class="drawer-body"></div>
+  </aside>
+
+  <!-- Markdown Export Modal -->
+  <div id="export-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" aria-hidden="true">
+    <div class="modal-header">
+      <h2 id="export-modal-title" class="modal-title">导出 Markdown 宏观笔记</h2>
+      <button class="ctrl-btn icon-only modal-close-btn" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">将当前日期归档的完整结构化内容（含起因、数据事实、当前结果、双视角影响、说人话解读、真实图源标注及原文 Source 链接）一键保存至 Obsidian / Notion / 本地笔记。</p>
+      <div class="modal-actions-grid">
+        <button id="export-all-download" class="action-tile">
+          <div class="action-tile-title">📥 下载当日全部焦点 (.md 文件)</div>
+          <div class="action-tile-sub">导出完整的结构化日报文件，自动以日期命名</div>
+        </button>
+        <button id="export-current-copy" class="action-tile">
+          <div class="action-tile-title">📋 复制当前焦点单条 Markdown</div>
+          <div class="action-tile-sub">仅复制聚焦深读中当前选中的单条深度分析到剪贴板</div>
+        </button>
+        <button id="export-all-copy" class="action-tile">
+          <div class="action-tile-title">📑 复制当日全部焦点 Markdown</div>
+          <div class="action-tile-sub">直接复制到剪贴板，方便粘贴至 Notion / 飞书文档</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Update Settings Modal -->
+  <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" aria-hidden="true">
+    <div class="modal-header">
+      <h2 id="settings-modal-title" class="modal-title">一键联网更新与自动化设置</h2>
+      <button class="ctrl-btn icon-only modal-close-btn" aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">
+        点击右上角「<strong>每日更新</strong>」即可直接联网拉取全球五大主流媒体（BBC、The Guardian、CNBC、NYT、Al Jazeera 及 Variety）实时实拍头条并自动同步 GitHub Actions 最新归档，<strong>零配置开箱即用</strong>。
+      </p>
+      <div>
+        <label class="field-label" for="browser-gemini-key">可选：浏览器本地 Gemini API Key（实时生成中文深度分析）</label>
+        <input id="browser-gemini-key" class="search-input" type="password" placeholder="留空则使用全球五大主流媒体实时 RSS 实拍头条模式" autocomplete="off" />
+        <div class="field-note">仅保存在当前浏览器 <code>localStorage</code>，不会上传至任何第三方服务器。若需每日北京时间 08:00 云端全自动中文深度分析，请在 GitHub 仓库 <strong>Settings → Secrets → Actions</strong> 中配置 <code>GEMINI_API_KEY</code>。</div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button id="clear-gemini-key" class="ctrl-btn">清除 Key</button>
+        <button id="save-gemini-key" class="ctrl-btn primary">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="assets/glossary.js"></script>
+  <script src="assets/live-updater.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-13",
+  "displayDate": "2026年12月13日 · 星期日",
+  "editionTitle": "全球宏观 · 周末要闻归档",
+  "mode": "curated",
+  "updatedAt": "2026-12-13T23:30:00Z",
+  "editorNote": "2026年12月13日归档版：迈阿密 G20 峰会前夕中美欧英多国领导人陆续抵达；霍尔木兹海峡传出多艘油轮遇袭预警；OpenAI 紧急推出 GPT-6.3 Astra 挽回市场信心；美国总统签署临时拨款法案避免联邦政府停摆；环球影业凭借周末票房正式突破 2026 年北美 20 亿美元大关。",
+  "marketPulse": [
+    { "label": "G20 迈阿密前哨", "value": "倒计时 24h", "delta": "贸易与 AI 成焦点", "tone": "warn" },
+    { "label": "美国联邦政府", "value": "避免停摆", "delta": "拨款法案签署", "tone": "positive" },
+    { "label": "OpenAI 新模型", "value": "GPT-6.3", "delta": "成本压低 75%", "tone": "neutral" },
+    { "label": "环球北美票房", "value": "$20 亿+", "delta": "年度首家达标", "tone": "positive" }
+  ],
+  "events": [
+    {
+      "rank": 1,
+      "id": "2026-12-13-01",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 94,
+      "title": "G20 迈阿密峰会进入倒计时：习近平抵美，特朗普会见沙特防长并确认普京视频连线",
+      "subtitle": "南佛罗里达全面进入高等级安保状态，美中贸易休战延期与海湾冲突降温成为峰会前夕最紧迫双边议题。",
+      "keyMetric": "峰会前夕 70 英里高速管制",
+      "photo": {
+        "url": "https://www.aljazeera.com/wp-content/uploads/2026/12/AFP__20261212__2309038345__v1__MidRes__VicePresidentVanceTravelsToMiamiToSpeakAtG20B-1797209818.jpg?resize=770%2C513&quality=80",
+        "fallbackUrl": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-14T130530Z_159502925_RC2O7PAGBV8R_RTRMADP_3_G20-SUMMIT-1797256098.jpg?resize=1920%2C1440",
+        "caption": "2026年12月12日，美国副总统万斯赴迈阿密出席 G20 商业领袖峰会前哨活动。",
+        "credit": "AFP via Al Jazeera"
+      },
+      "cause": "第 21 届 G20 峰会将于 12 月 14 日在迈阿密多拉尔开幕。会前围绕嘉宾名单（排除南非与乌克兰、特邀 16 个非成员国）与气候能源议程删减已引发广泛外交争议。",
+      "keyFacts": [
+        "12 月 13 日，中国国家主席习近平抵达迈阿密，外界预期其将于峰会结束后在海湖庄园与特朗普就 1 月 10 日到期的中美关税休战协议举行关键晚宴。",
+        "特朗普同日在多拉尔会见沙特国防大臣哈立德·本·萨勒曼亲王，沙方敦促华盛顿采取措施缓和与伊朗的军事对抗。",
+        "特朗普向媒体证实俄罗斯总统普京将以视频方式出席峰会，而美国副总统万斯则在 G20 商业峰会上公开宣称“全球化时代已经结束”。"
+      ],
+      "currentOutcome": "各国代表团及协调人已完成进驻，欧美中等强国领导人则率先在边会上就 AI 网络安全威胁与科技巨头展开闭门会谈。",
+      "impact": {
+        "globalMacro": "美方高调宣告传统全球化终结并以双边交易重塑 G20 平台，令多边机制面临 2008 年金融危机以来最深刻的功能转向。",
+        "economicFinance": "跨国企业与大宗商品交易员在周一亚欧开盘前全面转向防御仓位，静待 G20 期间中美关税与美墨 USMCA 临时磋商信号。"
+      },
+      "plainLanguage": "明天 G20 正式开锣，今天各方大佬陆续飞抵迈阿密。一边是美国副总统喊出“旧全球化结束了”，一边是沙特防长抓紧劝特朗普别跟伊朗越打越大，中美也准备坐下来谈关税延期。全球市场此刻都在屏住呼吸看周一和周二谈出什么结果。",
+      "sources": [
+        {
+          "name": "The Guardian",
+          "title": "Grift and pomp as Trump hosts G20 in south Florida",
+          "url": "https://www.theguardian.com/world/2026/dec/13/g20-summit-miami-florida-trump"
+        },
+        {
+          "name": "Al Jazeera",
+          "title": "China, Japan and South Korea bring competing interests to G20",
+          "url": "https://www.aljazeera.com/economy/2026/12/14/china-japan-and-south-korea-bring-competing-interests-to-g20"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-13-02",
+      "category": "经济金融",
+      "categoryKey": "finance",
+      "impactScore": 88,
+      "title": "美国签署拨款法案惊险避免政府停摆，美联储理事库克拒绝出席白宫“伏击式”免职听证",
+      "subtitle": "华盛顿财政悬崖暂缓，但围绕美联储上周意外加息 25bp 及央行独立性的宪政对峙持续升级。",
+      "keyMetric": "避免政府停摆 · 央行独立性承压",
+      "photo": {
+        "url": "https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2025-11-03T194920Z_927506442_RC27PHA1Q298_RTRMADP_3_USA-FED-COOK-1024x703.jpg",
+        "fallbackUrl": "https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2025-11-03T194920Z_927506442_RC27PHA1Q298_RTRMADP_3_USA-FED-COOK-1024x703.jpg",
+        "caption": "美联储理事丽莎·库克资料照片，其律师团队致函白宫拒绝出席 12 月 14 日听证会。",
+        "credit": "Kevin Lamarque / Reuters via PBS NewsHour"
+      },
+      "cause": "联邦拨款到期迫在眉睫之际，华盛顿同时上演行政分支与美联储的公开交锋：美联储上周一致决定加息 25 个基点后，白宫坚持按期召开针对理事库克的免职审查听证。",
+      "keyFacts": [
+        "总统特朗普于 12 月 12 日签署临时拨款法案，正式化解年末美国联邦政府停摆危机。",
+        "美联储理事库克律师致函白宫调查委员会（由哈塞特主持），指责白宫未披露证据并邀司法部介入演示，正式宣布拒绝出席 12 月 14 日听证会。",
+        "美元指数在美联储鹰派加息后连续第七周走强，逼近 105.75 高位区间。"
+      ],
+      "currentOutcome": "财政停摆警报解除，但白宫发言人坚持听证会于周一照常举行，金融市场将央行独立性列为本周核心风险因子。",
+      "impact": {
+        "globalMacro": "财政拨款短期过关避免了年末行政混乱，但行政权持续试探美联储法定独立边界，构成美国治理溢价的长期隐患。",
+        "economicFinance": "美债长端期限溢价与美元利率预期受政治噪声干扰加剧，本周欧英日央行议息前的跨资产定价波动率明显抬升。"
+      },
+      "plainLanguage": "美国政府原本差点又没钱开门，好在总统赶在周末前签了拨款法案，公务员照常上班。但真正的重头戏是白宫跟美联储杠上了：美联储刚顶住压力加了息，白宫坚持周一要开会审查罢免理事库克，库克直接拒不到场。财政风波刚消停，货币独立性的风波又起来了。",
+      "sources": [
+        {
+          "name": "PBS NewsHour / AP",
+          "title": "Federal Reserve's Cook says White House hearing is an 'ambush' she won't attend",
+          "url": "https://www.pbs.org/newshour/politics/federal-reserves-lisa-cook-says-white-house-hearing-is-an-ambush-that-she-wont-attend"
+        },
+        {
+          "name": "The American Action Forum",
+          "title": "Did the Fed Break Wall Street?",
+          "url": "https://www.americanactionforum.org/daily-dish/did-the-fed-break-wall-street/"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-13-03",
+      "category": "科技与AI",
+      "categoryKey": "tech",
+      "impactScore": 84,
+      "title": "OpenAI 推出 GPT-6.3 Astra 扭转前代失利，以四分之一成本直逼榜首",
+      "subtitle": "在 GPT-6.2 遭遇开发者吐槽后 OpenAI 迅速迭代，前沿大模型正式进入性能趋同下的极致价格战。",
+      "keyMetric": "评测全球第 2 · 成本仅约 1/4",
+      "photo": {
+        "url": "https://cassette.sphdigital.com.sg/image/businesstimes/cd688924e8f900d19fce549ac768b51ac4cd84b4e96e12a8f4ac1a1edafa36f7?w=1200",
+        "fallbackUrl": "https://cassette.sphdigital.com.sg/image/businesstimes/cd688924e8f900d19fce549ac768b51ac4cd84b4e96e12a8f4ac1a1edafa36f7",
+        "caption": "华尔街密切跟踪 AI 模型迭代对科技板块估值的即时传导。",
+        "credit": "Reuters / The Business Times"
+      },
+      "cause": "此前发布的 GPT-6.2 因输出稳定性与性价比不及预期遭社区强烈批评，同时竞品 Anthropic 凭借 Claude Fable 5.2 领跑企业级市场并登陆资本市场，迫使 OpenAI 提速推出 GPT-6.3 Astra。",
+      "keyFacts": [
+        "12 月 12-13 日发布的 GPT-6.3 Astra 在 Artificial Analysis 综合智力榜迅速攀升至第二名，仅次于 Anthropic 的 Claude Fable 5.2。",
+        "对比测试显示，GPT-6.3 Astra 在大幅缩小智力差距的同时，推理 API 定价仅约为竞品四分之一。",
+        "同周末，Anthropic 首席执行官阿莫代伊在 CBS《60 分钟》节目中罕见坦言“我们仍不完全清楚大模型内部运作机制”，引发全球监管界广泛讨论。"
+      ],
+      "currentOutcome": "开发者与企业 API 选型迅速重估，市场预计周一美股开盘后 AI 算力与应用板块将重新定价竞争格局。",
+      "impact": {
+        "globalMacro": "AI 推理成本的断崖式下降正在加速全球企业自动化渗透，推动生产力提升的同时加剧结构性白领岗位重构。",
+        "economicFinance": "低价高能模型压缩基础模型层毛利空间，资本市场对高估值 AI 独角兽与上市龙头（如即将迎来解禁的 Anthropic）的盈利质量要求进一步提高。"
+      },
+      "plainLanguage": "OpenAI 上一版模型翻了车，这周末赶紧掏出 GPT-6.3 Astra 救场：实力几乎追上头号对手，收费却便宜了四分之三。对普通用户和开发者来说这是大好事，AI 工具越打价格战大家用得越划算；但对投资人来说，巨头互卷价格意味着赚钱没那么轻松了。",
+      "sources": [
+        {
+          "name": "The Malaysian Reserve / Bloomberg",
+          "title": "OpenAI Astra 6.3 off to strong start after prior model's stumble",
+          "url": "https://themalaysianreserve.com/2026/12/14/openai-astra-6-3-off-to-strong-start-after-prior-models-stumble/"
+        },
+        {
+          "name": "The Edge Malaysia",
+          "title": "Anthropic CEO warns 'we don't know how' AI models work",
+          "url": "https://theedgemalaysia.com/flash-categories/Tech"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-13-04",
+      "category": "娱乐文化",
+      "categoryKey": "entertainment",
+      "impactScore": 80,
+      "title": "环球影业率先突破 2026 北美 20 亿美元票房大关，好莱坞静待“Dunesday”史诗周末",
+      "subtitle": "诺兰《奥德赛》北美斩获 6.28 亿美元领跑全年，环球继 2015 年后再攀高峰。",
+      "keyMetric": "北美 $20 亿 · 全球超 $50 亿",
+      "photo": {
+        "url": "https://images.thebrag.com/cdn-cgi/image/fit=crop,width=1200,height=628/https://images-r2-1.thebrag.com/var/uploads/2026/12/MCDODYS-UV004-MCDSUMA-UV037-MCDOBSE-UC010-MCDODYS-UV018-1000.jpg",
+        "fallbackUrl": "https://i.guim.co.uk/img/media/d5d4adbd2752416040b3751ea86374afdcc088eb/1031_0_2171_1738/master/2171.jpg?width=1200&height=900&quality=85&auto=format&fit=crop&s=0ef0bb748713420b843966199c372daf",
+        "caption": "2026 年环球影业核心卖座片单剧照拼图，包含诺兰执导的《奥德赛》与《超级马力欧银河大电影》。",
+        "credit": "Universal Pictures via Variety Australia"
+      },
+      "cause": "得益于克里斯托弗·诺兰史诗大片《奥德赛》、照明娱乐动画续作及多元化类型片布局，环球影业在 2026 年持续领跑全球电影票房榜。",
+      "keyFacts": [
+        "截至 12 月 13 日周末，环球影业成为 2026 年首家北美票房突破 20 亿美元的片厂（此前已率先突破全球 50 亿美元、海外 30 亿美元），系公司史上第二次达成。",
+        "旗下五部影片登顶北美周冠，其中《奥德赛》北美累计 6.28 亿美元，《超级马力欧银河大电影》4.30 亿美元，《Obsession》2.63 亿美元。",
+        "紧随其后，12 月 18 日《复仇者联盟：毁灭日》与《沙丘 3》将同日正面撞档，业内预计双片全球首周合揽逾 10.7 亿美元。"
+      ],
+      "currentOutcome": "2026 年圣诞档成为后疫情时代好莱坞院线最具吸金潜力的黄金窗口，多部环球佳作已跻身颁奖季热门名单。",
+      "impact": {
+        "globalMacro": "头部导演号召力与顶级 IP 家族动画的组合，证明高质量线下文化娱乐仍是跨国软实力输出与家庭体验消费的核心支柱。",
+        "economicFinance": "康卡斯特（Comcast）影视板块现金流与盈利预期获得强支撑，同时为即将迎来“Dunesday”的迪士尼、华纳与 AMC 院线提供强劲情绪催化。"
+      },
+      "plainLanguage": "今年全球最赚钱的电影公司提前出炉了：环球影业靠诺兰的新大片《奥德赛》和《超级马力欧银河大电影》，成为 2026 年第一家北美卖破 20 亿美元、全球破 50 亿美元的片厂。紧接着这周五《复联 5》和《沙丘 3》还要正面硬刚，好莱坞年末院线彻底热起来了。",
+      "sources": [
+        {
+          "name": "Variety Australia",
+          "title": "Universal Crosses $2 Billion at US Box Office, Becoming First Studio to Reach Milestone in 2026",
+          "url": "https://au.variety.com/2026/film/news/universal-domestic-box-office-odyssey-super-mario-obsession-43639/"
+        },
+        {
+          "name": "The Business Standard",
+          "title": "Universal becomes first studio to cross $2bn domestic box office mark in 2026",
+          "url": "https://www.tbsnews.net/splash/universal-becomes-first-studio-cross-2bn-domestic-box-office-mark-2026-1632981"
+        }
+      ]
+    }
+  ]
+}
