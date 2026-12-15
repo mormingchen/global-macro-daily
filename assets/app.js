@@ -425,9 +425,14 @@
   }
 
   async function loadEdition(dateKey, bust = false) {
-    if (state.liveEditions[dateKey]) {
+    const manifestItem = state.editionsManifest.find((m) => m.date === dateKey);
+    const localLive = state.liveEditions[dateKey];
+    const remoteIsDeep = manifestItem && (manifestItem.mode === "curated" || manifestItem.mode === "gemini");
+    const localIsShallowRss = localLive && localLive.mode === "live-rss";
+
+    if (localLive && !(remoteIsDeep && localIsShallowRss)) {
       state.currentDate = dateKey;
-      state.currentEdition = state.liveEditions[dateKey];
+      state.currentEdition = localLive;
       state.selectedRank = state.currentEdition.events?.[0]?.rank || 1;
       renderAll();
       return;
@@ -441,7 +446,6 @@
       return;
     }
 
-    const manifestItem = state.editionsManifest.find((m) => m.date === dateKey);
     const filePath = manifestItem ? manifestItem.file : `data/${dateKey}.json`;
     const url = bust ? `${filePath}?t=${Date.now()}` : filePath;
 
@@ -1064,15 +1068,30 @@ ${sourcesMd}
       }
 
       if (result.liveEdition && result.liveEdition.events.length > 0) {
-        saveLiveEdition(result.liveEdition);
+        if (result.syncedDeep) {
+          // 清除该日旧的本地浅层 RSS 缓存，直接原地呈现云端最新深度精编/AI深度版
+          delete state.liveEditions[result.liveEdition.date];
+          try { localStorage.setItem(STORAGE_LIVE, JSON.stringify(state.liveEditions)); } catch (_) {}
+          state.editionCache[result.liveEdition.date] = result.liveEdition;
+          const idx = state.editionsManifest.findIndex((m) => m.date === result.liveEdition.date);
+          if (idx !== -1 && result.liveEdition.updatedTimeStr) {
+            state.editionsManifest[idx] = {
+              ...state.editionsManifest[idx],
+              label: `${result.liveEdition.date} · 今日十大焦点（深度精编 · 已同步 ${result.liveEdition.updatedTimeStr}）`
+            };
+          }
+        } else {
+          saveLiveEdition(result.liveEdition);
+        }
         state.currentDate = result.liveEdition.date;
         state.currentEdition = result.liveEdition;
         state.selectedRank = 1;
         renderAll();
-        const modeDesc =
-          result.liveEdition.mode === "live-gemini"
-            ? `已原地更新今日（${result.liveEdition.date}）AI 中文深度焦点！`
-            : `已原地更新今日（${result.liveEdition.date}）${result.liveEdition.events.length} 条中文实拍焦点！`;
+        const modeDesc = result.syncedDeep
+          ? `已原地同步今日（${result.liveEdition.date}）最新深度精编版（10 条含完整事实数据与高清实拍）！`
+          : result.liveEdition.mode === "live-gemini"
+          ? `已原地更新今日（${result.liveEdition.date}）AI 中文深度焦点！`
+          : `已原地更新今日（${result.liveEdition.date}）${result.liveEdition.events.length} 条中文深读实拍焦点！`;
         showToast(modeDesc, "success", 4600);
       } else {
         // Reload latest remote manifest edition

@@ -299,5 +299,53 @@ window.MACRO_GLOSSARY = [
     category: "科技与资本",
     definition: "文化与消费行业在大众客流放缓背景下，通过 70mm IMAX、杜比全景声等稀缺高端规格大幅提升单客票价与沉浸式体验价值的商业策略。",
     macroMeaning: "折射当前全球居民消费的“K 型分化”：普通频次消费承压，但具备强社交属性和稀缺体验的头部事件消费仍享有惊人定价权。"
+  },
+  {
+    term: "PPI",
+    aliases: ["PPI", "生产者物价指数"],
+    en: "Producer Price Index",
+    category: "货币与财政",
+    definition: "衡量制造业与批发环节商品及服务出厂价格变动的通胀指标，通常领先于居民消费物价指数（CPI）变动。",
+    macroMeaning: "美国 PPI 读数是美联储评估上游通胀是否反弹的核心前瞻依据；一旦超预期走强，会迅速推升美债收益率与加息概率。"
+  },
+  {
+    term: "自由现金流 (FCF)",
+    aliases: ["自由现金流", "FCF"],
+    en: "Free Cash Flow",
+    category: "科技与资本",
+    definition: "企业经营活动产生的现金净流入减去维持和扩张业务所需的资本开支（CapEx）后，真正可供分红、回购或还债的剩余现金。",
+    macroMeaning: "在高利率时代，华尔街高度看重 FCF 质量——若科技巨头营收高增但 FCF 因巨额算力建设深度转负，估值极易承压。"
+  },
+  {
+    term: "RPO (积压订单)",
+    aliases: ["RPO", "积压订单"],
+    en: "Remaining Performance Obligations",
+    category: "科技与资本",
+    definition: "云计算与软件企业已签署但尚未履行确认收入的合同总金额，是衡量未来数年营收能见度的关键前瞻指标。",
+    macroMeaning: "云厂商 RPO 变化直接折射企业 AI 算力采购景气度；一旦因出口管制被迫剔除部分合同，市场会立刻重估其中长期成长性。"
+  },
+  {
+    term: "ROACE",
+    aliases: ["ROACE", "平均资本回报率"],
+    en: "Return on Average Capital Employed",
+    category: "能源与大宗",
+    definition: "息税前利润除以平均投入资本（总资产减去流动负债），用于衡量油气等重资产行业每一块钱资本的真实赚钱效率。",
+    macroMeaning: "国际石油巨头（如 BP、埃克森美孚）剥离低回报老油田、缩减低效投资，核心目标就是拉升 ROACE 并缩小跨市场估值折价。"
+  },
+  {
+    term: "USMCA",
+    aliases: ["USMCA"],
+    en: "United States–Mexico–Canada Agreement",
+    category: "地缘与贸易",
+    definition: "取代原北美自由贸易协定（NAFTA）的美墨加三国贸易协定，对汽车、钢铝等产品设有严格的原产地增值比例要求。",
+    macroMeaning: "华盛顿正借 USMCA 审查严堵第三方零部件经墨西哥组装转口美国，直接牵动全球车企与近岸外包（Nearshoring）供应链布局。"
+  },
+  {
+    term: "KOSPI",
+    aliases: ["KOSPI", "韩国综合股价指数"],
+    en: "Korea Composite Stock Price Index",
+    category: "货币与财政",
+    definition: "韩国证券交易所最具代表性的基准股市指数，其中三星电子、SK 海力士等半导体与存储芯片巨头权重极高。",
+    macroMeaning: "素有“全球贸易与 AI 半导体周期金丝雀”之称，对中国宏观数据、美国芯片管制与全球科技股风偏极其敏感。"
   }
 ];

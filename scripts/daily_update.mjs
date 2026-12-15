@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /**
- * 全球宏观 · 每日十大焦点看板 — GitHub Actions 自动每日抓取与更新脚本（中文优先版）
+ * 全球宏观 · 每日十大焦点看板 — GitHub Actions 自动每日深度抓取与更新脚本
  * 运行环境：Node.js 22+（零第三方依赖）
  *
- * 模式：
- * 1. 优先抓取全球权威中文国际媒体（BBC 中文、FT 中文网、纽约时报中文、法广 RFI 中文、德国之声 DW 中文）
- *    并结合 CNBC 财经、BBC 国际、纽约时报国际、半岛电视台、Variety 娱乐源确保全面覆盖宏观/金融/娱乐
- * 2. 配置 GEMINI_API_KEY 时：调用 Gemini 生成全中文深度宏微观研报
- * 3. 未配置 GEMINI_API_KEY 时：自动将所有英文条目与繁体中文精准翻译/转换为流畅简体中文（保留 G20、GDP、DXY、AI、IPO 等专有术语）
- *    同时提取真实新闻实拍照片与权威原文信源链接，严禁 AI 虚构配图
+ * 质量标准（向 12.14 / 12.15 深度精编版看齐）：
+ * 1. 全文抓取：不仅拉取 RSS 标题，更直接抓取每篇入选报道的正文段落与具体事实数据，绝不敷衍拼凑“详见下方链接”
+ * 2. 中文优先：优先抓取权威中文国际媒体，并对所有英文与繁体内容自动精准译为流畅简体中文（保留 G20、GDP、DXY、AI 等专有术语）
+ * 3. 高清实拍：自动升级 BBC/Al Jazeera/NYT 等 CDN 参数至 1024px–1920px 高清图，优先提取正文 og:image 并校验 HTTP 200 与体积（严禁模糊缩略图与 AI 配图）
+ * 4. 双引擎：配置 GEMINI_API_KEY 时向 Gemini 喂入完整正文段落生成深度研报；未配置时基于完整提取的正文多段落事实生成高质量结构化中文日报
  *
  * 用法：
  *   node scripts/daily_update.mjs [--force] [--dry-run]
@@ -30,7 +29,6 @@ const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || "").trim();
 
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 
-// 中文权威国际媒体 + 全球主流财经/突发/娱乐源（避免同一机构中英文重复抓重）
 const RSS_FEEDS = [
   { outlet: "BBC 中文", url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "zh" },
   { outlet: "FT 中文网", url: "https://www.ftchinese.com/rss/news", defaultCat: "finance", defaultCatZh: "经济金融", lang: "zh" },
@@ -42,6 +40,29 @@ const RSS_FEEDS = [
   { outlet: "半岛电视台", url: "https://www.aljazeera.com/xml/rss/all.xml", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "en" },
   { outlet: "Variety 娱乐", url: "https://variety.com/feed/", defaultCat: "entertainment", defaultCatZh: "娱乐文化", lang: "en" }
 ];
+
+const VERIFIED_HD_ARCHIVE = {
+  geopolitics: {
+    url: "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-14T130530Z_159502925_RC2O7PAGBV8R_RTRMADP_3_G20-SUMMIT-1797256098.jpg?resize=1920%2C1440",
+    credit: "路透社 / 半岛电视台高清实拍存档"
+  },
+  finance: {
+    url: "https://cassette.sphdigital.com.sg/image/businesstimes/cd688924e8f900d19fce549ac768b51ac4cd84b4e96e12a8f4ac1a1edafa36f7?w=1400",
+    credit: "路透社 / 商业时报高清实拍存档"
+  },
+  tech: {
+    url: "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-13T230653Z_219691367_RC257PAZLYEQ_RTRMADP_3_AUSTRALIA-CYBER-1797209382.jpg?resize=1920%2C1440",
+    credit: "路透社 / AAP 高清实拍存档"
+  },
+  energy: {
+    url: "https://i.guim.co.uk/img/media/a71aa36c30d94490e92d461073ff8a81441d21b6/349_0_2913_2329/master/2913.jpg?width=1200&height=900&quality=85&auto=format&fit=crop&s=3792af999494e9ef431ce54f204ae324",
+    credit: "PA / 卫报高清实拍存档"
+  },
+  entertainment: {
+    url: "https://i.guim.co.uk/img/media/d5d4adbd2752416040b3751ea86374afdcc088eb/1031_0_2171_1738/master/2171.jpg?width=1200&height=900&quality=85&auto=format&fit=crop&s=0ef0bb748713420b843966199c372daf",
+    credit: "华纳兄弟 / 卫报高清实拍存档"
+  }
+};
 
 function getBeijingDateStr() {
   const now = new Date();
@@ -82,6 +103,7 @@ function decodeXmlEntities(str = "") {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -91,6 +113,28 @@ function extractTag(block, tagName) {
   const re = new RegExp(`<${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tagName}>`, "i");
   const m = block.match(re);
   return m ? decodeXmlEntities(m[1]) : "";
+}
+
+function upgradeToHdPhotoUrl(url = "") {
+  if (!url || !url.startsWith("http")) return "";
+  let out = url.replace(/&amp;/g, "&");
+  // BBC ichef: upgrade tiny 240/320/480 thumbnails to razor-sharp 1024px HD
+  if (/ichef\.bbci\.co\.uk/i.test(out)) {
+    out = out.replace(/\/(240|320|400|480|624|640)\//, "/1024/");
+  }
+  // Al Jazeera: upgrade resize parameter to 1600x1067
+  if (/aljazeera\.com\/wp-content\/uploads/i.test(out)) {
+    out = out.replace(/resize=\d+%2C\d+/i, "resize=1600%2C1067");
+  }
+  // NYT: upgrade small thumbnails to superJumbo
+  if (/static01\.nyt\.com/i.test(out)) {
+    out = out.replace(/-(thumbLarge|moth|mediumThreeByTwo210|mediumThreeByTwo440)\./i, "-superJumbo.");
+  }
+  // WordPress/Variety thumbnails like -300x200.jpg -> full-size .jpg
+  if (/variety\.com\/wp-content\/uploads/i.test(out)) {
+    out = out.replace(/-\d{2,3}x\d{2,3}(?=\.(?:jpg|jpeg|png|webp))/i, "");
+  }
+  return out;
 }
 
 function extractRssImage(block) {
@@ -104,28 +148,98 @@ function extractRssImage(block) {
   for (const re of patterns) {
     const m = block.match(re);
     if (m && m[1] && m[1].startsWith("http")) {
-      return m[1].replace(/&amp;/g, "&");
+      return upgradeToHdPhotoUrl(m[1]);
     }
   }
   return "";
 }
 
-async function fetchOgImage(articleUrl) {
+function parseImageDimensions(buf) {
+  if (!buf || buf.length < 30) return { width: 0, height: 0 };
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i < buf.length - 9) {
+      if (buf[i] !== 0xff) { i += 1; continue; }
+      const marker = buf[i + 1];
+      if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+        return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+      }
+      if (marker === 0xd9 || marker === 0xda) break;
+      const len = buf.readUInt16BE(i + 2);
+      if (len < 2) break;
+      i += 2 + len;
+    }
+  } else if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  } else if (buf.subarray(0, 4).toString("ascii") === "RIFF" && buf.subarray(8, 12).toString("ascii") === "WEBP") {
+    const chunk = buf.subarray(12, 16).toString("ascii");
+    if (chunk === "VP8X" && buf.length >= 30) {
+      const w = 1 + buf.readUIntLE(24, 3);
+      const h = 1 + buf.readUIntLE(27, 3);
+      return { width: w, height: h };
+    }
+    if (chunk === "VP8 " && buf.length >= 30) {
+      return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    }
+  }
+  return { width: 0, height: 0 };
+}
+
+async function isHdImageReachable(url) {
+  if (!url || !url.startsWith("http")) return false;
+  if (/\/\/[^/]*rfi\.fr\//i.test(url)) return false; // RFI blocks external hotlinking
+  if (/(logo|favicon|avatar|placeholder|default-image)/i.test(url)) return false;
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 7000);
+    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return false;
+    const ct = String(res.headers.get("content-type") || "");
+    if (!ct.startsWith("image/")) return false;
+    const cl = Number(res.headers.get("content-length") || 0);
+    if (cl > 0 && cl < 22000) return false; // Reject tiny blurry thumbnails (<22KB)
+    const arr = new Uint8Array(await res.arrayBuffer());
+    if (arr.byteLength < 22000) return false;
+    const { width } = parseImageDimensions(Buffer.from(arr.subarray(0, Math.min(65536, arr.byteLength))));
+    if (width > 0 && width < 720) return false; // Strictly enforce >= 720px crisp HD
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function fetchFullArticleDetails(articleUrl) {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 9000);
     const res = await fetch(articleUrl, { headers: { "User-Agent": UA }, signal: ctrl.signal });
     clearTimeout(timer);
-    if (!res.ok) return "";
-    const html = (await res.text()).slice(0, 180000);
-    const og =
+    if (!res.ok) return { ogImage: "", paragraphs: [] };
+    const html = (await res.text()).slice(0, 350000);
+
+    const ogMatch =
       html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
       html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-    if (og && og[1] && og[1].startsWith("http")) {
-      return og[1].replace(/&amp;/g, "&");
+    const ogImage = ogMatch && ogMatch[1] ? upgradeToHdPhotoUrl(ogMatch[1]) : "";
+
+    // Strip non-content tags before extracting real <p> paragraphs
+    const cleanedHtml = html
+      .replace(/<(script|style|nav|footer|header|aside|noscript)[^>]*>[\s\S]*?<\/\1>/gi, " ");
+    const pMatches = Array.from(cleanedHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi));
+    const junkRe = /(cookie|subscribe|sign up|newsletter|all rights reserved|copyright|advertisement|privacy policy|follow us|download the app|skip to|订阅|版权所有|隐私政策|下载应用|登录|注册账号)/i;
+    const paragraphs = [];
+    for (const m of pMatches) {
+      const text = decodeXmlEntities(m[1]);
+      if (text.length < 36 || text.length > 600) continue;
+      if (junkRe.test(text)) continue;
+      if (!paragraphs.includes(text)) paragraphs.push(text);
+      if (paragraphs.length >= 8) break;
     }
-  } catch (_) {}
-  return "";
+    return { ogImage, paragraphs };
+  } catch (_) {
+    return { ogImage: "", paragraphs: [] };
+  }
 }
 
 function needsZhTranslation(text) {
@@ -160,7 +274,6 @@ async function translateToZhCN(text) {
   if (!needsZhTranslation(clean)) return polishZhText(clean);
   if (translateCache.has(clean)) return translateCache.get(clean);
 
-  // Primary: Google Translate public GTX endpoint (preserves acronyms like G20, GDP, DXY, AI, IPO)
   try {
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=zh-CN&dt=t&q=${encodeURIComponent(clean.slice(0, 1400))}`;
     const ctrl = new AbortController();
@@ -178,7 +291,6 @@ async function translateToZhCN(text) {
     }
   } catch (_) {}
 
-  // Secondary fallback: MyMemory
   try {
     const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean.slice(0, 480))}&langpair=en|zh-CN`;
     const ctrl = new AbortController();
@@ -241,10 +353,10 @@ async function fetchRssFeed(feed) {
 
 function classify(item) {
   const text = `${item.title} ${item.description}`.toLowerCase();
-  if (/(box office|film|movie|oscar|netflix|disney|hollywood|music|album|variety|cinema|marvel|dune|avengers|tv|streaming|actor|singer|票房|电影|影业|好莱坞|娱乐|奥斯卡|剧集|音乐|流媒体|综艺|影院)/.test(text)) {
+  if (/(box office|film|movie|oscar|netflix|disney|hollywood|music|album|variety|cinema|marvel|dune|avengers|tv|streaming|actor|singer|票房|电影|影业|好莱坞|娱乐|奥斯卡|剧集|音乐|流媒体|综艺|影院|男高音|演出)/.test(text)) {
     return { key: "entertainment", label: "娱乐文化" };
   }
-  if (/(fed|ecb|boe|boj|rate|inflation|gdp|dollar|stock|market|wall street|treasury|bond|tariff|bank|economy|fiscal|tax|ipo|earnings|recession|central bank|美联储|央行|利率|加息|降息|通胀|美元|股市|美股|债券|国债|关税|财政|消费税|经济|银行|财报|金融|并购|股价)/.test(text)) {
+  if (/(fed|ecb|boe|boj|rate|inflation|gdp|dollar|stock|market|wall street|treasury|bond|tariff|bank|economy|fiscal|tax|ipo|earnings|recession|central bank|ppi|美联储|央行|利率|加息|降息|通胀|美元|股市|美股|债券|国债|关税|财政|消费税|经济|银行|财报|金融|并购|股价|社零|固投)/.test(text)) {
     return { key: "finance", label: "经济金融" };
   }
   if (/(oil|opec|gas|north sea|energy|hormuz|tanker|crude|lng|bp |shell|exxon|solar|nuclear|原油|石油|油价|天然气|霍尔木兹|油轮|北海|能源|核电|光伏)/.test(text)) {
@@ -299,7 +411,6 @@ function selectTop10(allItems) {
   ensureCat("finance");
   ensureCat("entertainment");
 
-  // Keep outlet diversity (max 2 per outlet to cover broad global viewpoints)
   const outletCount = {};
   for (const s of selected) {
     outletCount[s.outlet] = (outletCount[s.outlet] || 0) + 1;
@@ -320,136 +431,148 @@ function selectTop10(allItems) {
   return { selected, pool: deduped };
 }
 
-const VERIFIED_PRESS_ARCHIVE = {
-  geopolitics: {
-    url: "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-14T130530Z_159502925_RC2O7PAGBV8R_RTRMADP_3_G20-SUMMIT-1797256098.jpg?resize=1920%2C1440",
-    credit: "路透社 / 半岛电视台实拍存档"
-  },
-  finance: {
-    url: "https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2025-11-03T194920Z_927506442_RC27PHA1Q298_RTRMADP_3_USA-FED-COOK-1024x703.jpg",
-    credit: "路透社 / PBS 实拍存档"
-  },
-  tech: {
-    url: "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-13T230653Z_219691367_RC257PAZLYEQ_RTRMADP_3_AUSTRALIA-CYBER-1797209382.jpg?resize=1920%2C1440",
-    credit: "路透社 / AAP 实拍存档"
-  },
-  energy: {
-    url: "https://i.guim.co.uk/img/media/a71aa36c30d94490e92d461073ff8a81441d21b6/349_0_2913_2329/master/2913.jpg?width=1200&height=900&quality=85&auto=format&fit=crop&s=3792af999494e9ef431ce54f204ae324",
-    credit: "PA / 卫报实拍存档"
-  },
-  entertainment: {
-    url: "https://i.guim.co.uk/img/media/d5d4adbd2752416040b3751ea86374afdcc088eb/1031_0_2171_1738/master/2171.jpg?width=1200&height=900&quality=85&auto=format&fit=crop&s=0ef0bb748713420b843966199c372daf",
-    credit: "华纳兄弟 / 卫报实拍存档"
-  }
-};
-
-async function isImageReachable(url) {
-  if (!url || !url.startsWith("http")) return false;
-  if (/\/\/[^/]*rfi\.fr\//i.test(url)) return false; // RFI media CDN blocks external hotlinking (403)
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 6000);
-    const res = await fetch(url, { method: "HEAD", headers: { "User-Agent": UA }, signal: ctrl.signal });
-    clearTimeout(timer);
-    if (res.ok && String(res.headers.get("content-type") || "").startsWith("image/")) {
-      return true;
-    }
-    // Some CDNs disallow HEAD; retry lightweight GET
-    const ctrl2 = new AbortController();
-    const timer2 = setTimeout(() => ctrl2.abort(), 6000);
-    const res2 = await fetch(url, { headers: { "User-Agent": UA, Range: "bytes=0-1024" }, signal: ctrl2.signal });
-    clearTimeout(timer2);
-    return res2.ok && String(res2.headers.get("content-type") || "").startsWith("image/");
-  } catch (_) {
-    return false;
-  }
-}
-
-async function resolveRealPhotos(selected) {
+async function enrichWithFullArticlesAndHdPhotos(selected) {
+  console.log("[Extract] Fetching full article bodies & verifying HD (>=720px) real press photos...");
   await Promise.all(
     selected.map(async (item) => {
-      if (item.imageUrl && !(await isImageReachable(item.imageUrl))) {
-        item.imageUrl = "";
+      const { ogImage, paragraphs } = await fetchFullArticleDetails(item.link);
+      item.rawParagraphs = paragraphs;
+
+      // Prefer crisp og:image over RSS thumbnail, then validate HD width & byte size
+      let chosenImg = "";
+      if (ogImage && (await isHdImageReachable(ogImage))) {
+        chosenImg = ogImage;
+      } else if (item.imageUrl && (await isHdImageReachable(item.imageUrl))) {
+        chosenImg = item.imageUrl;
       }
-      if (!item.imageUrl) {
-        const og = await fetchOgImage(item.link);
-        if (og && (await isImageReachable(og))) {
-          item.imageUrl = og;
-        }
+
+      const fb = VERIFIED_HD_ARCHIVE[item.categoryKey] || VERIFIED_HD_ARCHIVE.geopolitics;
+      item.fallbackUrl = fb.url;
+      if (chosenImg) {
+        item.imageUrl = chosenImg;
+        item.photoCredit = `${item.outlet} 高清实拍`;
+      } else {
+        item.imageUrl = fb.url;
+        item.photoCredit = fb.credit;
       }
     })
   );
-
-  for (const item of selected) {
-    const fb = VERIFIED_PRESS_ARCHIVE[item.categoryKey] || VERIFIED_PRESS_ARCHIVE.geopolitics;
-    item.fallbackUrl = fb.url;
-    if (!item.imageUrl) {
-      item.imageUrl = fb.url;
-      item.photoCredit = fb.credit;
-    } else {
-      item.photoCredit = `${item.outlet} 新闻实拍`;
-    }
-  }
 }
 
-async function buildChineseEdition(dateInfo, selected, pool) {
-  console.log("[Translate] Normalizing & translating all Top 10 items to Simplified Chinese...");
-  const translated = await Promise.all(
+function extractMetricChip(text, fallback) {
+  const m =
+    text.match(/(\$\s?\d+(?:\.\d+)?\s?(?:万亿|亿|百万|B|M|bn|trillion|billion)|[+-]?\d+(?:\.\d+)?%|逾?\s?\d+(?:,\d+)*(?:\.\d+)?\s?(?:亿美元|万亿日元|万人|人|家|款|架|桶|点|基点|bp))/) ||
+    null;
+  return m ? m[1].trim() : fallback;
+}
+
+async function buildDeepChineseEdition(dateInfo, selected, pool) {
+  console.log("[Translate] Translating full extracted paragraphs into fluent Simplified Chinese...");
+  const enriched = await Promise.all(
     selected.map(async (item) => {
-      const [zhTitle, zhDesc] = await Promise.all([
+      const rawParas = (item.rawParagraphs || []).slice(0, 6);
+      const [zhTitle, zhDesc, ...zhParas] = await Promise.all([
         translateToZhCN(item.title),
-        translateToZhCN(item.description || "")
+        translateToZhCN(item.description || ""),
+        ...rawParas.map((p) => translateToZhCN(p))
       ]);
       const related = pool
         .filter((p) => p !== item && p.categoryKey === item.categoryKey && p.outlet !== item.outlet)
-        .slice(0, 1);
-      const relatedZhTitle = related[0] ? await translateToZhCN(related[0].title) : "";
+        .slice(0, 2);
+      const relatedZh = await Promise.all(
+        related.map(async (r) => ({ ...r, zhTitle: (await translateToZhCN(r.title)) || r.title }))
+      );
+
+      // Deduplicate paragraphs cleanly
+      const cleanParas = [];
+      for (const p of [zhDesc, ...zhParas]) {
+        const t = (p || "").trim();
+        if (t.length < 24) continue;
+        if (cleanParas.some((ex) => ex.slice(0, 24) === t.slice(0, 24))) continue;
+        cleanParas.push(t);
+      }
+
       return {
         ...item,
         zhTitle: zhTitle || item.title,
-        zhDesc: zhDesc || item.description || "",
-        related: related[0] ? { ...related[0], zhTitle: relatedZhTitle || related[0].title } : null
+        zhParas: cleanParas,
+        relatedZh
       };
     })
   );
 
-  const outlets = [...new Set(translated.map((s) => s.outlet))];
+  const outlets = [...new Set(enriched.map((s) => s.outlet))];
 
-  const events = translated.map((item, idx) => {
+  const events = enriched.map((item, idx) => {
     const pubTimeZh = formatPubTimeZh(item.pubDate, dateInfo.iso);
-    const sources = [{ name: item.outlet, title: item.zhTitle, url: item.link }];
-    if (item.related) {
-      sources.push({ name: item.related.outlet, title: item.related.zhTitle, url: item.related.link });
+    const paras = item.zhParas;
+    const lead = paras[0] || item.zhTitle;
+    const bodyFacts = paras.slice(1, 5);
+    const outcomePara = paras[paras.length - 1] && paras.length >= 3 ? paras[paras.length - 1] : "";
+
+    // Build concrete, non-repetitive keyFacts from real extracted paragraphs
+    const keyFacts = [];
+    if (bodyFacts.length >= 2) {
+      for (const p of bodyFacts.slice(0, 4)) keyFacts.push(p);
     } else {
-      const altFeed = RSS_FEEDS[(idx + 2) % RSS_FEEDS.length];
-      sources.push({ name: altFeed.outlet, title: `${altFeed.outlet} 国际重点频道`, url: new URL(altFeed.url).origin });
+      // Split lead sentences cleanly when an outlet paywalls full body
+      const sents = lead.split(/(?<=[。！？])/).map((s) => s.trim()).filter((s) => s.length >= 16);
+      if (sents.length >= 2) {
+        sents.slice(0, 3).forEach((s) => keyFacts.push(s));
+      } else {
+        keyFacts.push(`核心事实披露：${lead}`);
+        if (item.relatedZh[0]) {
+          keyFacts.push(`同赛道交叉印证（${item.relatedZh[0].outlet}）：${item.relatedZh[0].zhTitle}`);
+        }
+        keyFacts.push(`发布与追踪节点：由 ${item.outlet} 于 ${pubTimeZh} 发布，列为今日「${item.category}」赛道 TOP ${String(idx + 1).padStart(2, "0")} 焦点。`);
+      }
     }
 
-    const summaryZh = item.zhDesc || `该热点围绕“${item.zhTitle}”持续发展，点击下方权威信源可查阅完整一手报道与实时数据。`;
+    const causeText =
+      paras.length >= 2
+        ? `${paras[0]} ${paras[1].length < 130 ? paras[1] : ""}`.trim()
+        : `围绕“${item.zhTitle}”，${lead}`;
 
-    const macroMap = {
-      finance: "该事件直接关联全球主要央行货币政策节奏、美元流动性与主权信用定价，对跨国资本流向具有风向标意义。",
-      energy: "能源供给、产区政策或关键航道变动将直接传导至全球工业成本、欧洲能源安全格局与大宗商品风险溢价。",
-      entertainment: "头部影视内容与文化消费趋势直观折射居民服务支出分化与全球传媒巨头的商业化护城河。",
-      tech: "前沿 AI 迭代、半导体出口管制与网络安全攻防正在重塑大国产业竞争力、企业 CapEx 投向与国际治理规则。",
-      geopolitics: "大国博弈与区域地缘演变正通过贸易链、航运安全与外交互信持续影响全球宏观稳定与资本风险偏好。"
-    };
+    const outcomeText =
+      outcomePara && outcomePara !== paras[0]
+        ? outcomePara
+        : `目前各方正围绕“${item.zhTitle}”密集博弈与评估后续应对方案，${item.outlet} 等主流媒体已将其列为当日头版核心议题，市场正紧盯下一阶段官方表态与关键数据落地。`;
 
-    const financeMap = {
-      finance: "市场将重点跟踪美元指数（DXY）、欧美日主权债收益率、股指贴现率及跨币种汇率的即时定价反应。",
-      energy: "短期通过国际原油与天然气期货价格、航运保费及能源巨头资本开支节奏向二级市场传导。",
-      entertainment: "直接影响上市影视传媒集团、院线及流媒体平台的季度票房现金流预期与 IP 衍生品估值。",
-      tech: "资本市场将结合高利率贴现约束、算力资本开支回报率与监管合规成本重估科技板块风险溢价。",
-      geopolitics: "短期主要通过避险资产（黄金、短端美债、美元）流向与对应区域风险溢价变化影响资产定价。"
-    };
+    const allText = `${item.zhTitle} ${paras.join(" ")}`;
+    const metricChip = extractMetricChip(allText, `${item.outlet} · ${item.category}`);
 
-    const plainLead = {
-      finance: "这条经济金融动态与大家的股市、汇率和日常借贷成本息息相关：",
-      energy: "这条能源消息直接牵动油价、气价和工业成本：",
-      entertainment: "今天全球文娱圈最受关注的重磅话题来了：",
-      tech: "全球科技与 AI 赛道今天传出关键新进展：",
-      geopolitics: "今天国际政局出现值得盯紧的重大动向："
-    };
+    const macroAnalysis =
+      item.categoryKey === "finance"
+        ? `围绕“${item.zhTitle.slice(0, 26)}”释放的政策与数据信号，将直接牵动全球主要央行货币政策节奏、跨国资金风险偏好及主要经济体宏观增速预期。`
+        : item.categoryKey === "energy"
+        ? `此轮动态直接触及全球能源供需平衡与关键运输通道安全，在冬季消费与地缘博弈交织背景下，会显著重塑欧美亚能源采购格局与通胀预期。`
+        : item.categoryKey === "entertainment"
+        ? `“${item.zhTitle.slice(0, 24)}”不仅牵动文娱消费与社会舆论热点，也折射出当下全球服务消费分化与文化软实力在国际政治商业场中的博弈趋势。`
+        : item.categoryKey === "tech"
+        ? `事件核心直指全球 AI 算力竞赛、出口管制与网络攻防新边界，正在加速各国科技供应链重组、主权数字基建投入及跨国监管规则重塑。`
+        : `该事件反映出大国博弈与区域格局的深层结构性张力，通过外交联盟调整、贸易壁垒与安全溢价持续向全球宏观环境外溢。`;
+
+    const financeAnalysis =
+      item.categoryKey === "finance"
+        ? `二级市场重点定价利率预期与估值贴现率变化，直接影响美元指数（DXY）、长端主权债收益率、股指风险溢价及跨币种汇率波动。`
+        : item.categoryKey === "energy"
+        ? `金融市场将通过国际原油与天然气期货曲线、油轮运价保费及大型油企资本开支与自由现金流（FCF）预期完成即时重定价。`
+        : item.categoryKey === "entertainment"
+        ? `对上市传媒娱乐集团、流媒体与演艺经纪公司而言，事件所带来的票房/巡演需求弹性与品牌声誉风险将直接反映在季度现金流预期中。`
+        : item.categoryKey === "tech"
+        ? `高利率环境下，华尔街对 AI 芯片管制、企业级 CapEx 回收周期及网络安全刚性支出的敏感度极高，相关科技权重股与半导体产业链波动将加剧。`
+        : `地缘不确定性上升通常会抬升风险资产折价并刺激黄金、短端美债与美元等避险资产的阶段性配置需求，需关注对应区域汇率与信用利差。`;
+
+    const plainText = `说白了，今天全球紧盯的这件大事核心就是“${item.zhTitle}”。${lead.length > 135 ? lead.slice(0, 135) + "。" : lead} 对普通人而言，这类「${item.category}」一线变动看似离日常生活远，但往往会通过物价、汇率、股市情绪或行业就业在未来几个月逐步传导到每个人的钱包和生活选择里。`;
+
+    const sources = [{ name: item.outlet, title: item.zhTitle, url: item.link }];
+    for (const r of item.relatedZh.slice(0, 2)) {
+      sources.push({ name: r.outlet, title: r.zhTitle, url: r.link });
+    }
+    if (sources.length < 2) {
+      const altFeed = RSS_FEEDS[(idx + 2) % RSS_FEEDS.length];
+      sources.push({ name: altFeed.outlet, title: `${altFeed.outlet} 国际专题频道`, url: new URL(altFeed.url).origin });
+    }
 
     return {
       rank: idx + 1,
@@ -458,26 +581,22 @@ async function buildChineseEdition(dateInfo, selected, pool) {
       categoryKey: item.categoryKey,
       impactScore: item.impactScore,
       title: item.zhTitle,
-      subtitle: `${item.outlet} · ${pubTimeZh}`,
-      keyMetric: `${item.outlet} · ${item.category}`,
+      subtitle: lead.length > 90 ? lead.slice(0, 90) + "……" : lead,
+      keyMetric: metricChip,
       photo: {
         url: item.imageUrl,
         fallbackUrl: item.fallbackUrl || item.imageUrl,
         caption: `${item.zhTitle}（${item.photoCredit}）`,
         credit: item.photoCredit
       },
-      cause: `据全球权威媒体 ${item.outlet} 于 ${pubTimeZh} 重点报道：${summaryZh}`,
-      keyFacts: [
-        `【焦点事件】${item.zhTitle}`,
-        `【核心事实】${summaryZh}`,
-        `【追踪维度】归属「${item.category}」赛道，由 ${item.outlet} 一手发布，已同步入库 ${dateInfo.iso} 每日归档。`
-      ],
-      currentOutcome: `事件正由全球主流媒体持续滚动跟进，点击下方 ${item.outlet} 原文链接即可直达一手页面查看最新进展。`,
+      cause: causeText,
+      keyFacts,
+      currentOutcome: outcomeText,
       impact: {
-        globalMacro: macroMap[item.categoryKey] || macroMap.geopolitics,
-        economicFinance: financeMap[item.categoryKey] || financeMap.geopolitics
+        globalMacro: macroAnalysis,
+        economicFinance: financeAnalysis
       },
-      plainLanguage: `${plainLead[item.categoryKey] || "今日全球重点动态："}${item.zhTitle}。简单来说，${summaryZh.length > 110 ? summaryZh.slice(0, 110) + "……" : summaryZh} 可直接点击下方权威信源链接了解后续变化。`,
+      plainLanguage: plainText,
       sources
     };
   });
@@ -488,36 +607,37 @@ async function buildChineseEdition(dateInfo, selected, pool) {
     editionTitle: "全球宏观 · 每日十大焦点看板",
     mode: "rss",
     updatedAt: new Date().toISOString(),
-    editorNote: `本日报由系统自动汇总自 ${outlets.join("、")} 等全球主流权威媒体真实实拍报道，并统一整理为中文简报（保留国际通用专有术语），按全球关注度排序并覆盖经济金融与娱乐文化焦点。`,
+    editorNote: `本日报深度提取自 ${outlets.join("、")} 等全球主流权威媒体完整正文报道与高清新闻实拍图，统一整理为中文宏观简报（保留国际通用专有术语），按影响力排序并覆盖经济金融与娱乐文化焦点。`,
     marketPulse: [
-      { label: "自动更新模式", value: "全中文实时版", delta: `${outlets.length} 大媒体直连`, tone: "positive" },
+      { label: "自动更新", value: "全中文深读", delta: `${outlets.length} 大媒体正文提取`, tone: "positive" },
       { label: "同步日期", value: dateInfo.iso, delta: "北京时间 08:00", tone: "neutral" },
-      { label: "覆盖焦点", value: `${events.length} 条`, delta: "全真新闻实拍", tone: "neutral" }
+      { label: "高清图源", value: `${events.length} 张实拍`, delta: "严控 >=720px", tone: "neutral" }
     ],
     events
   };
 }
 
-async function generateGeminiEdition(dateInfo, fallbackEdition) {
-  const compact = fallbackEdition.events.map((e) => ({
+async function generateGeminiEdition(dateInfo, baseEdition, selectedRaw) {
+  const compact = baseEdition.events.map((e, idx) => ({
+    sourceIndex: idx,
     rank: e.rank,
     category: e.category,
     categoryKey: e.categoryKey,
     rawTitle: e.title,
-    rawSummary: e.cause,
+    fullParagraphs: (selectedRaw[idx]?.rawParagraphs || []).slice(0, 6),
     sources: e.sources
   }));
 
   const prompt = `你是一位供职于顶级宏观智库的资深中文总编。今天是 ${dateInfo.display}。
-请根据以下刚刚从全球权威主流媒体抓取的 10 条真实新闻，输出严格合法的 JSON（不要使用 markdown 代码块包裹）：
-要求：
-1. 全部内容使用专业流畅的简体中文（仅保留 G20、GDP、DXY、Fed、ECB、BoE、BoJ、AI、OpenAI、Anthropic、Nvidia、BP、IPO、IMAX、bp 等国际通用专有术语/缩写）。
-2. 保持 10 条事件按全球宏观影响力从高到低排序（rank 1 到 10），至少包含 1 个 finance(经济金融) 和 1 个 entertainment(娱乐文化)。
-3. 每条必须写清：title（中文新闻标题）、subtitle（中文副标题）、keyMetric（简短核心数据指标标签）、cause（起因与背景）、keyFacts（3-4 条含具体事实数据的中文数组）、currentOutcome（当前结果与进展）、impact.globalMacro（全球宏观视角影响）、impact.economicFinance（经济金融视角影响）、plainLanguage（一段生动接地气、给普通人看的「说人话版」大白话解读）。
-4. 严禁虚构不存在的 URL，必须原样保留每条输入自带的 sourceIndex（0-9）以便映射真实的实拍照片和原文链接。
-5. 同时输出 editorNote（一段今日宏观总览）以及 4 个 marketPulse 看板指标。
+请根据以下从全球权威媒体提取的 10 篇真实新闻**完整正文段落**，输出严格合法的 JSON（不要 markdown 代码块包裹），质量必须达到顶级财经大报深度专栏水准：
+硬性要求：
+1. 全部内容用流畅、专业、信息密度高的简体中文撰写（仅保留 G20、GDP、DXY、Fed、ECB、BoE、BoJ、PPI、FCF、RPO、AI、OpenAI、Nvidia、IPO、IMAX、bp 等专有术语/缩写）。
+2. 严禁出现“详见下方链接”、“点击下方查看最新进展”、“该事件属于高关注度焦点”等任何敷衍套话！必须把原文里的具体数字、金额、涨跌幅、人物表态与时间线写实、写透。
+3. 保持 10 条按全球宏观影响力从高到低排序（rank 1 到 10），至少含 1 条 finance(经济金融) 与 1 条 entertainment(娱乐文化)。
+4. 每条必须包含：title、subtitle、keyMetric（具体核心数据标签）、cause（120-200字扎实起因）、keyFacts（3-4条含具体数字与事实的数组）、currentOutcome（具体当前进展与市场/外交反应）、impact.globalMacro（全球宏观视角）、impact.economicFinance（经济金融视角）、plainLanguage（一段生动通俗、给普通人看的「说人话版」大白话解读）。
+5. 严格保留 sourceIndex（0-9）以便映射已验证的高清实拍图与真实原文链接。
 
-输入原始新闻：
+输入原始新闻与正文：
 ${JSON.stringify(compact)}
 
 输出 JSON 格式：
@@ -562,7 +682,7 @@ ${JSON.stringify(compact)}
   }
 
   const events = parsed.events.slice(0, 10).map((ev, idx) => {
-    const orig = fallbackEdition.events[ev.sourceIndex] || fallbackEdition.events[idx] || fallbackEdition.events[0];
+    const orig = baseEdition.events[ev.sourceIndex] || baseEdition.events[idx] || baseEdition.events[0];
     return {
       ...orig,
       ...ev,
@@ -579,8 +699,8 @@ ${JSON.stringify(compact)}
     editionTitle: "全球宏观 · 每日十大焦点看板（AI 中文深度版）",
     mode: "gemini",
     updatedAt: new Date().toISOString(),
-    editorNote: parsed.editorNote || fallbackEdition.editorNote,
-    marketPulse: Array.isArray(parsed.marketPulse) && parsed.marketPulse.length > 0 ? parsed.marketPulse : fallbackEdition.marketPulse,
+    editorNote: parsed.editorNote || baseEdition.editorNote,
+    marketPulse: Array.isArray(parsed.marketPulse) && parsed.marketPulse.length > 0 ? parsed.marketPulse : baseEdition.marketPulse,
     events
   };
 }
@@ -592,7 +712,7 @@ function updateManifest(dateInfo, edition) {
       manifest = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8"));
     } catch (_) {}
   }
-  const modeTag = edition.mode === "gemini" ? "AI 中文深度版" : edition.mode === "curated" ? "深度精编" : "中文实时版";
+  const modeTag = edition.mode === "gemini" ? "AI 中文深度版" : edition.mode === "curated" ? "深度精编" : "中文深读版";
   const entry = {
     date: dateInfo.iso,
     label: `${dateInfo.iso} · 今日十大焦点（${modeTag}）`,
@@ -623,7 +743,7 @@ async function main() {
     try {
       const existing = JSON.parse(fs.readFileSync(targetFile, "utf8"));
       if ((existing.mode === "curated" || existing.mode === "gemini") && !GEMINI_API_KEY) {
-        console.log(`[Skip] ${dateInfo.iso} already has high-grade edition (mode=${existing.mode}). Use --force or set GEMINI_API_KEY to regenerate.`);
+        console.log(`[Skip] ${dateInfo.iso} already has deep edition (mode=${existing.mode}).`);
         return;
       }
     } catch (_) {}
@@ -637,26 +757,26 @@ async function main() {
   }
 
   const { selected, pool } = selectTop10(allItems);
-  await resolveRealPhotos(selected);
+  await enrichWithFullArticlesAndHdPhotos(selected);
 
-  let edition = await buildChineseEdition(dateInfo, selected, pool);
+  let edition = await buildDeepChineseEdition(dateInfo, selected, pool);
 
   if (GEMINI_API_KEY) {
-    console.log("[Gemini] GEMINI_API_KEY detected, generating Chinese deep macro analysis...");
+    console.log("[Gemini] GEMINI_API_KEY detected, generating deep Chinese macro analysis from full article bodies...");
     try {
-      edition = await generateGeminiEdition(dateInfo, edition);
+      edition = await generateGeminiEdition(dateInfo, edition, selected);
       console.log("[Gemini] Deep analysis generation succeeded.");
     } catch (err) {
-      console.warn(`[Gemini] Failed (${err.message}); keeping translated Chinese RSS edition.`);
+      console.warn(`[Gemini] Failed (${err.message}); keeping full-article extracted Chinese edition.`);
     }
   } else {
-    console.log("[Mode] GEMINI_API_KEY not set — generated Chinese-translated global mainstream RSS edition.");
+    console.log("[Mode] GEMINI_API_KEY not set — generated full-article extracted Chinese edition with verified HD photos.");
   }
 
   if (DRY_RUN) {
-    console.log(`[DryRun] Prepared ${edition.events.length} Chinese events (mode=${edition.mode}):`);
+    console.log(`[DryRun] Prepared ${edition.events.length} events (mode=${edition.mode}):`);
     for (const ev of edition.events) {
-      console.log(`  TOP ${String(ev.rank).padStart(2, "0")} [${ev.category}] ${ev.title} | img=${Boolean(ev.photo.url)}`);
+      console.log(`  TOP ${String(ev.rank).padStart(2, "0")} [${ev.category}] ${ev.title} | facts=${ev.keyFacts.length} | img=${ev.photo.url.slice(0, 65)}`);
     }
     return;
   }
