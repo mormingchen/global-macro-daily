@@ -1,0 +1,430 @@
+{
+  "date": "2026-12-15",
+  "displayDate": "2026年12月15日 · 星期二",
+  "editionTitle": "全球宏观 · 每日十大焦点（五大媒体 RSS 实时版）",
+  "mode": "rss",
+  "updatedAt": "2026-12-15T01:15:47.356Z",
+  "editorNote": "本日报由 GitHub Actions 于北京时间 08:00 自动从全球主流权威媒体（New York Times、BBC News、NPR World、Variety、CNBC）实时抓取真实实拍头条生成，按全球关注度排序并覆盖经济金融与娱乐文化焦点。",
+  "marketPulse": [
+    {
+      "label": "自动更新模式",
+      "value": "TOP-5 RSS",
+      "delta": "5 大媒体直连",
+      "tone": "positive"
+    },
+    {
+      "label": "同步日期",
+      "value": "2026-12-15",
+      "delta": "北京时间 08:00",
+      "tone": "neutral"
+    },
+    {
+      "label": "覆盖焦点",
+      "value": "10 条",
+      "delta": "真实实拍图源",
+      "tone": "neutral"
+    }
+  ],
+  "events": [
+    {
+      "rank": 1,
+      "id": "2026-12-15-01",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 98,
+      "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
+      "subtitle": "New York Times 实时焦点 · Tue, 15 Dec 2026 01:03:41 +0000",
+      "keyMetric": "New York Times · 地缘政治",
+      "photo": {
+        "url": "https://static01.nyt.com/images/2026/12/14/multimedia/14g20-live-promo8p-ghfk/14g20-live-promo8p-ghfk-mediumSquareAt3X.jpg",
+        "fallbackUrl": "https://static01.nyt.com/images/2026/12/14/multimedia/14g20-live-promo8p-ghfk/14g20-live-promo8p-ghfk-mediumSquareAt3X.jpg",
+        "caption": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit（New York Times 新闻实拍）",
+        "credit": "New York Times Press Photo"
+      },
+      "cause": "由全球主流媒体 New York Times 今日重点推送：President Trump is holding the two-day meeting at his golf resort outside Miami. He is set to meet with China’s leader, Xi Jinping, and sign a trade agreement with Vietnam.",
+      "keyFacts": [
+        "【原文标题】G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
+        "【核心提要】President Trump is holding the two-day meeting at his golf resort outside Miami. He is set to meet with China’s leader, Xi Jinping, and sign a trade agreement with Vietnam.",
+        "【来源与分类】New York Times · 地缘政治 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（New York Times）抓取的实时重磅实拍头条，主题聚焦“G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "New York Times",
+          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
+          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+        },
+        {
+          "name": "BBC News",
+          "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
+          "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "2026-12-15-02",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 94,
+      "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
+      "subtitle": "BBC News 实时焦点 · Tue, 15 Dec 2026 00:57:29 GMT",
+      "keyMetric": "BBC News · 地缘政治",
+      "photo": {
+        "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3eef/live/6436ffd0-f7ea-11f1-8195-9b194497d3ab.jpg",
+        "fallbackUrl": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3eef/live/6436ffd0-f7ea-11f1-8195-9b194497d3ab.jpg",
+        "caption": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'（BBC News 新闻实拍）",
+        "credit": "BBC News Press Photo"
+      },
+      "cause": "由全球主流媒体 BBC News 今日重点推送：Speaking to the gathering of world leaders by video link, Putin also blasts Western sanctions against Russia.",
+      "keyFacts": [
+        "【原文标题】Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
+        "【核心提要】Speaking to the gathering of world leaders by video link, Putin also blasts Western sanctions against Russia.",
+        "【来源与分类】BBC News · 地缘政治 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（BBC News）抓取的实时重磅实拍头条，主题聚焦“Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "BBC News",
+          "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
+          "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"
+        },
+        {
+          "name": "New York Times",
+          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
+          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "2026-12-15-03",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 91,
+      "title": "Xi Warns Europe Not to Try to Cut China Out",
+      "subtitle": "New York Times 实时焦点 · Mon, 14 Dec 2026 12:40:46 +0000",
+      "keyMetric": "New York Times · 地缘政治",
+      "photo": {
+        "url": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-g20-bkpf/14int-china-g20-bkpf-mediumSquareAt3X.jpg",
+        "fallbackUrl": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-g20-bkpf/14int-china-g20-bkpf-mediumSquareAt3X.jpg",
+        "caption": "Xi Warns Europe Not to Try to Cut China Out（New York Times 新闻实拍）",
+        "credit": "New York Times Press Photo"
+      },
+      "cause": "由全球主流媒体 New York Times 今日重点推送：China’s leader, Xi Jinping, played down Europe’s trade complaints as temporary difficulties, even as the region’s trade deficit tops $1 billion a day.",
+      "keyFacts": [
+        "【原文标题】Xi Warns Europe Not to Try to Cut China Out",
+        "【核心提要】China’s leader, Xi Jinping, played down Europe’s trade complaints as temporary difficulties, even as the region’s trade deficit tops $1 billion a day.",
+        "【来源与分类】New York Times · 地缘政治 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（New York Times）抓取的实时重磅实拍头条，主题聚焦“Xi Warns Europe Not to Try to Cut China Out”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "New York Times",
+          "title": "Xi Warns Europe Not to Try to Cut China Out",
+          "url": "https://www.nytimes.com/2026/12/14/world/asia/china-europe-g20-trade-tensions-tariffs.html"
+        },
+        {
+          "name": "BBC News",
+          "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
+          "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "2026-12-15-04",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 91,
+      "title": "Trump's Florida G20 summit begins Monday with some notable absences",
+      "subtitle": "NPR World 实时焦点 · Mon, 14 Dec 2026 04:03:21 -0500",
+      "keyMetric": "NPR World · 地缘政治",
+      "photo": {
+        "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/4675x3116+0+0/resize/4675x3116!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fb8%2F4d%2Fdd047fa44df7847242feb321802b%2Fap26348063313718.jpg",
+        "fallbackUrl": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/4675x3116+0+0/resize/4675x3116!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fb8%2F4d%2Fdd047fa44df7847242feb321802b%2Fap26348063313718.jpg",
+        "caption": "Trump's Florida G20 summit begins Monday with some notable absences（NPR World 新闻实拍）",
+        "credit": "NPR World Press Photo"
+      },
+      "cause": "由全球主流媒体 NPR World 今日重点推送：The Saudi Crown Prince is missing this year's summit. Russian President Vladimir Putin will only attend virtually, while Trump has barred South Africa's President Cyril Ramaphosa.",
+      "keyFacts": [
+        "【原文标题】Trump's Florida G20 summit begins Monday with some notable absences",
+        "【核心提要】The Saudi Crown Prince is missing this year's summit. Russian President Vladimir Putin will only attend virtually, while Trump has barred South Africa's President Cyril Ramaphosa.",
+        "【来源与分类】NPR World · 地缘政治 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（NPR World）抓取的实时重磅实拍头条，主题聚焦“Trump's Florida G20 summit begins Monday with some notable absences”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "NPR World",
+          "title": "Trump's Florida G20 summit begins Monday with some notable absences",
+          "url": "https://www.npr.org/2026/12/14/nx-s1-6073806/trump-g20-global-summit"
+        },
+        {
+          "name": "New York Times",
+          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
+          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "2026-12-15-05",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 88,
+      "title": "China earthquake kills 61 as rescuers search for survivors in freezing weather",
+      "subtitle": "BBC News 实时焦点 · Mon, 14 Dec 2026 15:03:43 GMT",
+      "keyMetric": "BBC News · 地缘政治",
+      "photo": {
+        "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/0c69/live/792a4350-f760-11f1-8606-dbcf1cda6cae.jpg",
+        "fallbackUrl": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/0c69/live/792a4350-f760-11f1-8606-dbcf1cda6cae.jpg",
+        "caption": "China earthquake kills 61 as rescuers search for survivors in freezing weather（BBC News 新闻实拍）",
+        "credit": "BBC News Press Photo"
+      },
+      "cause": "由全球主流媒体 BBC News 今日重点推送：Dozens are believed to be trapped as the quake in Gansu collapsed buildings and homes.",
+      "keyFacts": [
+        "【原文标题】China earthquake kills 61 as rescuers search for survivors in freezing weather",
+        "【核心提要】Dozens are believed to be trapped as the quake in Gansu collapsed buildings and homes.",
+        "【来源与分类】BBC News · 地缘政治 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（BBC News）抓取的实时重磅实拍头条，主题聚焦“China earthquake kills 61 as rescuers search for survivors in freezing weather”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "BBC News",
+          "title": "China earthquake kills 61 as rescuers search for survivors in freezing weather",
+          "url": "https://www.bbc.co.uk/news/articles/c6p9d30727jro?at_medium=RSS&at_campaign=rss"
+        },
+        {
+          "name": "New York Times",
+          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
+          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "id": "2026-12-15-06",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 88,
+      "title": "Billionaire Warren Buffett leaves millions for longtime employees",
+      "subtitle": "BBC News 实时焦点 · Mon, 14 Dec 2026 23:27:58 GMT",
+      "keyMetric": "BBC News · 地缘政治",
+      "photo": {
+        "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/d1bd/live/c2a01060-f809-11f1-906d-7944bd3fb881.jpg",
+        "fallbackUrl": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/d1bd/live/c2a01060-f809-11f1-906d-7944bd3fb881.jpg",
+        "caption": "Billionaire Warren Buffett leaves millions for longtime employees（BBC News 新闻实拍）",
+        "credit": "BBC News Press Photo"
+      },
+      "cause": "由全球主流媒体 BBC News 今日重点推送：The legendary philanthropist's wife gets $100m and each of his three children will inherit $20m - less than 1% of his estimated wealth.",
+      "keyFacts": [
+        "【原文标题】Billionaire Warren Buffett leaves millions for longtime employees",
+        "【核心提要】The legendary philanthropist's wife gets $100m and each of his three children will inherit $20m - less than 1% of his estimated wealth.",
+        "【来源与分类】BBC News · 地缘政治 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（BBC News）抓取的实时重磅实拍头条，主题聚焦“Billionaire Warren Buffett leaves millions for longtime employees”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "BBC News",
+          "title": "Billionaire Warren Buffett leaves millions for longtime employees",
+          "url": "https://www.bbc.co.uk/news/articles/cmz9dzz9jzzyo?at_medium=RSS&at_campaign=rss"
+        },
+        {
+          "name": "New York Times",
+          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
+          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "id": "2026-12-15-07",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 88,
+      "title": "Earthquake in Northwest China Kills at Least 62",
+      "subtitle": "New York Times 实时焦点 · Mon, 14 Dec 2026 13:28:09 +0000",
+      "keyMetric": "New York Times · 地缘政治",
+      "photo": {
+        "url": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-quake-zkgm/14int-china-quake-zkgm-mediumSquareAt3X.jpg",
+        "fallbackUrl": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-quake-zkgm/14int-china-quake-zkgm-mediumSquareAt3X.jpg",
+        "caption": "Earthquake in Northwest China Kills at Least 62（New York Times 新闻实拍）",
+        "credit": "New York Times Press Photo"
+      },
+      "cause": "由全球主流媒体 New York Times 今日重点推送：Rescuers struggled in icy conditions after a 5.4-magnitude quake struck the remote Gansu Province, damaging thousands of homes.",
+      "keyFacts": [
+        "【原文标题】Earthquake in Northwest China Kills at Least 62",
+        "【核心提要】Rescuers struggled in icy conditions after a 5.4-magnitude quake struck the remote Gansu Province, damaging thousands of homes.",
+        "【来源与分类】New York Times · 地缘政治 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（New York Times）抓取的实时重磅实拍头条，主题聚焦“Earthquake in Northwest China Kills at Least 62”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "New York Times",
+          "title": "Earthquake in Northwest China Kills at Least 62",
+          "url": "https://www.nytimes.com/2026/12/14/world/asia/china-earthquake-gansu.html"
+        },
+        {
+          "name": "BBC News",
+          "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
+          "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "id": "2026-12-15-08",
+      "category": "地缘政治",
+      "categoryKey": "geopolitics",
+      "impactScore": 88,
+      "title": "Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry",
+      "subtitle": "NPR World 实时焦点 · Mon, 14 Dec 2026 07:42:40 -0500",
+      "keyMetric": "NPR World · 地缘政治",
+      "photo": {
+        "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/7305x4870+0+0/resize/7305x4870!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F68%2F57%2Fe4f220f6414a8e549795a3758389%2Fap25281637940468.jpg",
+        "fallbackUrl": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/7305x4870+0+0/resize/7305x4870!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F68%2F57%2Fe4f220f6414a8e549795a3758389%2Fap25281637940468.jpg",
+        "caption": "Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry（NPR World 新闻实拍）",
+        "credit": "NPR World Press Photo"
+      },
+      "cause": "由全球主流媒体 NPR World 今日重点推送：Three years after Hamas launched attacks from Gaza, Israel's new Prime Minister Gadi Eisenkot has launched a long-delayed independent investigation into the country's intelligence failures.",
+      "keyFacts": [
+        "【原文标题】Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry",
+        "【核心提要】Three years after Hamas launched attacks from Gaza, Israel's new Prime Minister Gadi Eisenkot has launched a long-delayed independent investigation into the country's intelligence failures.",
+        "【来源与分类】NPR World · 地缘政治 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（NPR World）抓取的实时重磅实拍头条，主题聚焦“Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "NPR World",
+          "title": "Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry",
+          "url": "https://www.npr.org/2026/12/14/nx-s1-6078064/israels-new-govt-oct-7-inquiry"
+        },
+        {
+          "name": "New York Times",
+          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
+          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "id": "2026-12-15-09",
+      "category": "娱乐文化",
+      "categoryKey": "entertainment",
+      "impactScore": 85,
+      "title": "Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’",
+      "subtitle": "Variety 实时焦点 · Tue, 15 Dec 2026 00:45:22 +0000",
+      "keyMetric": "Variety · 娱乐文化",
+      "photo": {
+        "url": "https://variety.com/wp-content/uploads/2026/12/GettyImages-2308376811.jpg",
+        "fallbackUrl": "https://variety.com/wp-content/uploads/2026/12/GettyImages-2308376811.jpg",
+        "caption": "Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’（Variety 新闻实拍）",
+        "credit": "Variety Press Photo"
+      },
+      "cause": "由全球主流媒体 Variety 今日重点推送：Carrie Coon took to X over the weekend to respond to the notion that female actors aren’t working with female directors at a high enough rate, thus contributing to the disparity between them and their male counterparts. The “Gilded Age” actress’s comments were in response to a post from the anonymous account Hollywood Gadfly on […]",
+      "keyFacts": [
+        "【原文标题】Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’",
+        "【核心提要】Carrie Coon took to X over the weekend to respond to the notion that female actors aren’t working with female directors at a high enough rate, thus contributing to the disparity between them and their male counterparts. The “Gilded Age” actress’s comments were in response to a post from the anonymous account Hollywood Gadfly on […]",
+        "【来源与分类】Variety · 娱乐文化 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「娱乐文化」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（Variety）抓取的实时重磅实拍头条，主题聚焦“Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "Variety",
+          "title": "Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’",
+          "url": "https://variety.com/2026/film/news/carrie-coon-actresses-not-supporting-women-directors-1236974598/"
+        },
+        {
+          "name": "BBC News",
+          "title": "Satellite images reveal scale of Serbia blast damage",
+          "url": "https://www.bbc.co.uk/news/videos/cw8084m18ry3o?at_medium=RSS&at_campaign=rss"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "id": "2026-12-15-10",
+      "category": "经济金融",
+      "categoryKey": "finance",
+      "impactScore": 84,
+      "title": "CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem",
+      "subtitle": "CNBC 实时焦点 · Mon, 14 Dec 2026 23:41:35 GMT",
+      "keyMetric": "CNBC · 经济金融",
+      "photo": {
+        "url": "https://image.cnbcfm.com/api/v1/image/108569852-1797209903720-gettyimages-2296339884-TRUMP_XI.jpeg?v=1797210089&w=1920&h=1080",
+        "fallbackUrl": "https://image.cnbcfm.com/api/v1/image/108569852-1797209903720-gettyimages-2296339884-TRUMP_XI.jpeg?v=1797210089&w=1920&h=1080",
+        "caption": "CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem（CNBC 新闻实拍）",
+        "credit": "CNBC Press Photo"
+      },
+      "cause": "由全球主流媒体 CNBC 今日重点推送：China's exports continue to surge as U.S.-China trade talks leave businesses uncertain about their rare earth supplies.",
+      "keyFacts": [
+        "【原文标题】CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem",
+        "【核心提要】China's exports continue to surge as U.S.-China trade talks leave businesses uncertain about their rare earth supplies.",
+        "【来源与分类】CNBC · 经济金融 · 抓取日期 2026-12-15"
+      ],
+      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "impact": {
+        "globalMacro": "该事件属于当日全球高关注度「经济金融」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
+        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+      },
+      "plainLanguage": "这是今日自动从全球五大主流媒体（CNBC）抓取的实时重磅实拍头条，主题聚焦“CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "sources": [
+        {
+          "name": "CNBC",
+          "title": "CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem",
+          "url": "https://www.cnbc.com/2026/12/14/cnbcs-the-china-connection-newsletter-trump-and-xi-havent-solved-the-rare-earths-problem.html"
+        },
+        {
+          "name": "Al Jazeera",
+          "title": "Al Jazeera World Desk",
+          "url": "https://www.aljazeera.com"
+        }
+      ]
+    }
+  ]
+}
