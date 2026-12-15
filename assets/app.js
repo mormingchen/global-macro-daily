@@ -313,15 +313,54 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
-          state.liveEditions = parsed;
+          const cleaned = {};
+          let migrated = false;
+          for (const [k, v] of Object.entries(parsed)) {
+            // 清除旧版本遗留的 YYYY-MM-DD-live 重复标签键，统一归并到标准日期 YYYY-MM-DD
+            if (k.endsWith("-live")) {
+              migrated = true;
+              continue;
+            }
+            if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && Array.isArray(v.events)) {
+              cleaned[k] = v;
+            }
+          }
+          state.liveEditions = cleaned;
+          if (migrated) {
+            localStorage.setItem(STORAGE_LIVE, JSON.stringify(cleaned));
+          }
         }
       }
     } catch (_) {}
   }
 
   function saveLiveEdition(edition) {
-    state.liveEditions[edition.date] = edition;
-    state.editionCache[edition.date] = edition;
+    const canonicalDate = String(edition.date || "").replace(/-live$/, "");
+    edition.date = canonicalDate;
+    state.liveEditions[canonicalDate] = edition;
+    state.editionCache[canonicalDate] = edition;
+
+    // 同步原地更新 manifest 中对应当日的条目（若不存在则插入一次，绝不产生重复 tab）
+    const timeTag = edition.updatedTimeStr ? `刚刚更新 ${edition.updatedTimeStr}` : "实时已更新";
+    const modeLabel = edition.mode === "live-gemini" ? `AI 深度版 · ${timeTag}` : `实时中文版 · ${timeTag}`;
+    const existingIdx = state.editionsManifest.findIndex((m) => m.date === canonicalDate);
+    if (existingIdx !== -1) {
+      state.editionsManifest[existingIdx] = {
+        ...state.editionsManifest[existingIdx],
+        label: `${canonicalDate} · 今日十大焦点（${modeLabel}）`,
+        mode: edition.mode,
+        count: edition.events.length
+      };
+    } else {
+      state.editionsManifest.unshift({
+        date: canonicalDate,
+        label: `${canonicalDate} · 今日十大焦点（${modeLabel}）`,
+        mode: edition.mode,
+        count: edition.events.length,
+        file: `data/${canonicalDate}.json`
+      });
+    }
+
     // Keep up to 5 latest local live editions
     const keys = Object.keys(state.liveEditions).sort().reverse().slice(0, 5);
     const trimmed = {};
@@ -333,22 +372,43 @@
   }
 
   function renderDateOptions() {
-    const options = [];
-    // Local live editions first if present
-    const liveKeys = Object.keys(state.liveEditions).sort().reverse();
-    for (const k of liveKeys) {
-      const ed = state.liveEditions[k];
-      options.push({
-        value: k,
-        label: `⚡ ${ed.displayDate}`
-      });
-    }
+    // 按标准日期 YYYY-MM-DD 严格去重，每个日期只保留唯一一个 tab 选项
+    const byDate = new Map();
+    const todayIso = window.GlobalMacroUpdater?.getBeijingDateInfo?.().iso || "";
+
     for (const item of state.editionsManifest) {
-      options.push({
-        value: item.date,
-        label: item.label || `${item.date} (${item.count || 10}条)`
+      const dateKey = String(item.date || "").replace(/-live$/, "");
+      if (!dateKey) continue;
+      byDate.set(dateKey, {
+        value: dateKey,
+        mode: item.mode,
+        rawLabel: item.label
       });
     }
+
+    for (const [dateKey, ed] of Object.entries(state.liveEditions)) {
+      const cleanKey = dateKey.replace(/-live$/, "");
+      const timeTag = ed.updatedTimeStr ? `已更新 ${ed.updatedTimeStr}` : "实时更新";
+      const modeTag = ed.mode === "live-gemini" ? `AI 深度 · ${timeTag}` : `中文实时 · ${timeTag}`;
+      byDate.set(cleanKey, {
+        value: cleanKey,
+        mode: ed.mode,
+        rawLabel: `${cleanKey} · ${cleanKey === todayIso ? "今日十大焦点" : "历史归档"}（${modeTag}）`
+      });
+    }
+
+    const sortedDates = Array.from(byDate.keys()).sort().reverse();
+    const latestDate = sortedDates[0] || todayIso;
+
+    const options = sortedDates.map((d) => {
+      const info = byDate.get(d);
+      let label = info.rawLabel || d;
+      // 避免非最新日期仍显示“今日”字样
+      if (d !== latestDate && d !== todayIso) {
+        label = label.replace("今日十大焦点", "历史归档");
+      }
+      return { value: d, label };
+    });
 
     els.dateSelect.innerHTML = options
       .map((o) => `<option value="${escapeHtml(o.value)}" ${o.value === state.currentDate ? "selected" : ""}>${escapeHtml(o.label)}</option>`)
@@ -406,9 +466,10 @@
     els.editionDateBadge.textContent = ed.date.replace(/-live$/, "");
     const modeMap = {
       curated: "深度精编版",
-      gemini: "AI 每日深度版",
-      "live-gemini": "AI 实时联机版",
-      "live-rss": "五大媒体实时 RSS"
+      gemini: "AI 中文深度版",
+      rss: "全球媒体中文实时版",
+      "live-gemini": "AI 中文深度 · 实时更新",
+      "live-rss": "中文实时更新"
     };
     const isLive = ed.mode && ed.mode.startsWith("live");
     els.editionModeBadge.textContent = modeMap[ed.mode] || "每日焦点版";
@@ -1010,9 +1071,9 @@ ${sourcesMd}
         renderAll();
         const modeDesc =
           result.liveEdition.mode === "live-gemini"
-            ? "已完成联网抓取 + Gemini 中文深度分析！"
-            : `已实时拉取全球主流媒体 ${result.liveEdition.events.length} 条最新实拍头条！（可在日期栏随时切回深度精编版）`;
-        showToast(modeDesc, "success", 5200);
+            ? `已原地更新今日（${result.liveEdition.date}）AI 中文深度焦点！`
+            : `已原地更新今日（${result.liveEdition.date}）${result.liveEdition.events.length} 条中文实拍焦点！`;
+        showToast(modeDesc, "success", 4600);
       } else {
         // Reload latest remote manifest edition
         const latestDate = state.editionsManifest[0]?.date || state.currentDate;

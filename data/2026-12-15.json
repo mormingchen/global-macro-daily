@@ -1,15 +1,15 @@
 {
   "date": "2026-12-15",
   "displayDate": "2026年12月15日 · 星期二",
-  "editionTitle": "全球宏观 · 每日十大焦点（五大媒体 RSS 实时版）",
+  "editionTitle": "全球宏观 · 每日十大焦点看板",
   "mode": "rss",
-  "updatedAt": "2026-12-15T01:15:47.356Z",
-  "editorNote": "本日报由 GitHub Actions 于北京时间 08:00 自动从全球主流权威媒体（New York Times、BBC News、NPR World、Variety、CNBC）实时抓取真实实拍头条生成，按全球关注度排序并覆盖经济金融与娱乐文化焦点。",
+  "updatedAt": "2026-12-15T14:08:22.559Z",
+  "editorNote": "本日报由系统自动汇总自 法广 RFI 中文、BBC 中文、纽约时报、FT 中文网、Variety 娱乐、德国之声 DW 中文 等全球主流权威媒体真实实拍报道，并统一整理为中文简报（保留国际通用专有术语），按全球关注度排序并覆盖经济金融与娱乐文化焦点。",
   "marketPulse": [
     {
       "label": "自动更新模式",
-      "value": "TOP-5 RSS",
-      "delta": "5 大媒体直连",
+      "value": "全中文实时版",
+      "delta": "6 大媒体直连",
       "tone": "positive"
     },
     {
@@ -21,7 +21,7 @@
     {
       "label": "覆盖焦点",
       "value": "10 条",
-      "delta": "真实实拍图源",
+      "delta": "全真新闻实拍",
       "tone": "neutral"
     }
   ],
@@ -32,37 +32,37 @@
       "category": "地缘政治",
       "categoryKey": "geopolitics",
       "impactScore": 98,
-      "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
-      "subtitle": "New York Times 实时焦点 · Tue, 15 Dec 2026 01:03:41 +0000",
-      "keyMetric": "New York Times · 地缘政治",
+      "title": "普京线上出席G20峰会 冯德莱恩等促其今日结束选择的战争",
+      "subtitle": "法广 RFI 中文 · 12月15日 18:18（北京时间）",
+      "keyMetric": "法广 RFI 中文 · 地缘政治",
       "photo": {
-        "url": "https://static01.nyt.com/images/2026/12/14/multimedia/14g20-live-promo8p-ghfk/14g20-live-promo8p-ghfk-mediumSquareAt3X.jpg",
-        "fallbackUrl": "https://static01.nyt.com/images/2026/12/14/multimedia/14g20-live-promo8p-ghfk/14g20-live-promo8p-ghfk-mediumSquareAt3X.jpg",
-        "caption": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit（New York Times 新闻实拍）",
-        "credit": "New York Times Press Photo"
+        "url": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-14T130530Z_159502925_RC2O7PAGBV8R_RTRMADP_3_G20-SUMMIT-1797256098.jpg?resize=1920%2C1440",
+        "fallbackUrl": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-14T130530Z_159502925_RC2O7PAGBV8R_RTRMADP_3_G20-SUMMIT-1797256098.jpg?resize=1920%2C1440",
+        "caption": "普京线上出席G20峰会 冯德莱恩等促其今日结束选择的战争（路透社 / 半岛电视台实拍存档）",
+        "credit": "路透社 / 半岛电视台实拍存档"
       },
-      "cause": "由全球主流媒体 New York Times 今日重点推送：President Trump is holding the two-day meeting at his golf resort outside Miami. He is set to meet with China’s leader, Xi Jinping, and sign a trade agreement with Vietnam.",
+      "cause": "据全球权威媒体 法广 RFI 中文 于 12月15日 18:18（北京时间） 重点报道：西方多国领导人周一敦促俄罗斯总统普京结束其在乌克兰发动的战争。此事凸显了他们与美国总统特朗普在这一持续近五年的全面战争问题上存在分歧——此前，特朗普邀请普京参加在佛罗里达州其名下高尔夫度假村举行的G20（G20）峰会，却未邀请乌克兰总统泽连斯基出席。",
       "keyFacts": [
-        "【原文标题】G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
-        "【核心提要】President Trump is holding the two-day meeting at his golf resort outside Miami. He is set to meet with China’s leader, Xi Jinping, and sign a trade agreement with Vietnam.",
-        "【来源与分类】New York Times · 地缘政治 · 抓取日期 2026-12-15"
+        "【焦点事件】普京线上出席G20峰会 冯德莱恩等促其今日结束选择的战争",
+        "【核心事实】西方多国领导人周一敦促俄罗斯总统普京结束其在乌克兰发动的战争。此事凸显了他们与美国总统特朗普在这一持续近五年的全面战争问题上存在分歧——此前，特朗普邀请普京参加在佛罗里达州其名下高尔夫度假村举行的G20（G20）峰会，却未邀请乌克兰总统泽连斯基出席。",
+        "【追踪维度】归属「地缘政治」赛道，由 法广 RFI 中文 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 法广 RFI 中文 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "大国博弈与区域地缘演变正通过贸易链、航运安全与外交互信持续影响全球宏观稳定与资本风险偏好。",
+        "economicFinance": "短期主要通过避险资产（黄金、短端美债、美元）流向与对应区域风险溢价变化影响资产定价。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（New York Times）抓取的实时重磅实拍头条，主题聚焦“G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "今天国际政局出现值得盯紧的重大动向：普京线上出席G20峰会 冯德莱恩等促其今日结束选择的战争。简单来说，西方多国领导人周一敦促俄罗斯总统普京结束其在乌克兰发动的战争。此事凸显了他们与美国总统特朗普在这一持续近五年的全面战争问题上存在分歧——此前，特朗普邀请普京参加在佛罗里达州其名下高尔夫度假村举行的G20（G20）峰会，却…… 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "New York Times",
-          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
-          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+          "name": "法广 RFI 中文",
+          "title": "普京线上出席G20峰会 冯德莱恩等促其今日结束选择的战争",
+          "url": "https://www.rfi.fr/cn/%E5%9B%BD%E9%99%85/20261215-%E6%99%AE%E4%BA%AC%E7%BA%BF%E4%B8%8A%E5%87%BA%E5%B8%ADg20%E5%B3%B0%E4%BC%9A-%E5%86%AF%E5%BE%B7%E8%8E%B1%E6%81%A9%E7%AD%89%E4%BF%83%E5%85%B6%E4%BB%8A%E6%97%A5%E7%BB%93%E6%9D%9F%E9%80%89%E6%8B%A9%E7%9A%84%E6%88%98%E4%BA%89"
         },
         {
-          "name": "BBC News",
-          "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
-          "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"
+          "name": "BBC 中文",
+          "title": "普京在G20发表演说后 特朗普称结束乌克兰战争“一个巴掌拍不响”",
+          "url": "https://www.bbc.com/zhongwen/articles/cmd913xnqpjqo/trad?at_medium=RSS&at_campaign=rss"
         }
       ]
     },
@@ -71,78 +71,78 @@
       "id": "2026-12-15-02",
       "category": "地缘政治",
       "categoryKey": "geopolitics",
-      "impactScore": 94,
-      "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
-      "subtitle": "BBC News 实时焦点 · Tue, 15 Dec 2026 00:57:29 GMT",
-      "keyMetric": "BBC News · 地缘政治",
+      "impactScore": 95,
+      "title": "普京在G20发表演说后 特朗普称结束乌克兰战争“一个巴掌拍不响”",
+      "subtitle": "BBC 中文 · 12月15日 17:25（北京时间）",
+      "keyMetric": "BBC 中文 · 地缘政治",
       "photo": {
-        "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3eef/live/6436ffd0-f7ea-11f1-8195-9b194497d3ab.jpg",
-        "fallbackUrl": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3eef/live/6436ffd0-f7ea-11f1-8195-9b194497d3ab.jpg",
-        "caption": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'（BBC News 新闻实拍）",
-        "credit": "BBC News Press Photo"
+        "url": "https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/af62/live/00f4b580-f852-11f1-a177-cdd300155b36.jpg",
+        "fallbackUrl": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-14T130530Z_159502925_RC2O7PAGBV8R_RTRMADP_3_G20-SUMMIT-1797256098.jpg?resize=1920%2C1440",
+        "caption": "普京在G20发表演说后 特朗普称结束乌克兰战争“一个巴掌拍不响”（BBC 中文 新闻实拍）",
+        "credit": "BBC 中文 新闻实拍"
       },
-      "cause": "由全球主流媒体 BBC News 今日重点推送：Speaking to the gathering of world leaders by video link, Putin also blasts Western sanctions against Russia.",
+      "cause": "据全球权威媒体 BBC 中文 于 12月15日 17:25（北京时间） 重点报道：这位美国总统在迈阿密举行的G20（G20）峰会上，反驳了欧洲领导人对俄罗斯总统弗拉基米尔·普京的批评。",
       "keyFacts": [
-        "【原文标题】Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
-        "【核心提要】Speaking to the gathering of world leaders by video link, Putin also blasts Western sanctions against Russia.",
-        "【来源与分类】BBC News · 地缘政治 · 抓取日期 2026-12-15"
+        "【焦点事件】普京在G20发表演说后 特朗普称结束乌克兰战争“一个巴掌拍不响”",
+        "【核心事实】这位美国总统在迈阿密举行的G20（G20）峰会上，反驳了欧洲领导人对俄罗斯总统弗拉基米尔·普京的批评。",
+        "【追踪维度】归属「地缘政治」赛道，由 BBC 中文 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 BBC 中文 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "大国博弈与区域地缘演变正通过贸易链、航运安全与外交互信持续影响全球宏观稳定与资本风险偏好。",
+        "economicFinance": "短期主要通过避险资产（黄金、短端美债、美元）流向与对应区域风险溢价变化影响资产定价。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（BBC News）抓取的实时重磅实拍头条，主题聚焦“Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "今天国际政局出现值得盯紧的重大动向：普京在G20发表演说后 特朗普称结束乌克兰战争“一个巴掌拍不响”。简单来说，这位美国总统在迈阿密举行的G20（G20）峰会上，反驳了欧洲领导人对俄罗斯总统弗拉基米尔·普京的批评。 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "BBC News",
-          "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
-          "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"
+          "name": "BBC 中文",
+          "title": "普京在G20发表演说后 特朗普称结束乌克兰战争“一个巴掌拍不响”",
+          "url": "https://www.bbc.com/zhongwen/articles/cmd913xnqpjqo/trad?at_medium=RSS&at_campaign=rss"
         },
         {
-          "name": "New York Times",
-          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
-          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+          "name": "法广 RFI 中文",
+          "title": "普京线上出席G20峰会 冯德莱恩等促其今日结束选择的战争",
+          "url": "https://www.rfi.fr/cn/%E5%9B%BD%E9%99%85/20261215-%E6%99%AE%E4%BA%AC%E7%BA%BF%E4%B8%8A%E5%87%BA%E5%B8%ADg20%E5%B3%B0%E4%BC%9A-%E5%86%AF%E5%BE%B7%E8%8E%B1%E6%81%A9%E7%AD%89%E4%BF%83%E5%85%B6%E4%BB%8A%E6%97%A5%E7%BB%93%E6%9D%9F%E9%80%89%E6%8B%A9%E7%9A%84%E6%88%98%E4%BA%89"
         }
       ]
     },
     {
       "rank": 3,
       "id": "2026-12-15-03",
-      "category": "地缘政治",
-      "categoryKey": "geopolitics",
-      "impactScore": 91,
-      "title": "Xi Warns Europe Not to Try to Cut China Out",
-      "subtitle": "New York Times 实时焦点 · Mon, 14 Dec 2026 12:40:46 +0000",
-      "keyMetric": "New York Times · 地缘政治",
+      "category": "科技与AI",
+      "categoryKey": "tech",
+      "impactScore": 95,
+      "title": "英伟达暂停向中国客户供应多款符合美国出口管制规定的AI芯片",
+      "subtitle": "法广 RFI 中文 · 12月15日 16:50（北京时间）",
+      "keyMetric": "法广 RFI 中文 · 科技与AI",
       "photo": {
-        "url": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-g20-bkpf/14int-china-g20-bkpf-mediumSquareAt3X.jpg",
-        "fallbackUrl": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-g20-bkpf/14int-china-g20-bkpf-mediumSquareAt3X.jpg",
-        "caption": "Xi Warns Europe Not to Try to Cut China Out（New York Times 新闻实拍）",
-        "credit": "New York Times Press Photo"
+        "url": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-13T230653Z_219691367_RC257PAZLYEQ_RTRMADP_3_AUSTRALIA-CYBER-1797209382.jpg?resize=1920%2C1440",
+        "fallbackUrl": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-13T230653Z_219691367_RC257PAZLYEQ_RTRMADP_3_AUSTRALIA-CYBER-1797209382.jpg?resize=1920%2C1440",
+        "caption": "英伟达暂停向中国客户供应多款符合美国出口管制规定的AI芯片（路透社 / AAP 实拍存档）",
+        "credit": "路透社 / AAP 实拍存档"
       },
-      "cause": "由全球主流媒体 New York Times 今日重点推送：China’s leader, Xi Jinping, played down Europe’s trade complaints as temporary difficulties, even as the region’s trade deficit tops $1 billion a day.",
+      "cause": "据全球权威媒体 法广 RFI 中文 于 12月15日 16:50（北京时间） 重点报道：路透社根据两位知情人士消息报道，英伟达已通知中国客户，暂停发货多款符合美国出口管制规定的人工智能芯片。此举标志该公司对华销售策略的重大转变，长期以来英伟达始终坚持、并力争扩大对中国市场的销售。",
       "keyFacts": [
-        "【原文标题】Xi Warns Europe Not to Try to Cut China Out",
-        "【核心提要】China’s leader, Xi Jinping, played down Europe’s trade complaints as temporary difficulties, even as the region’s trade deficit tops $1 billion a day.",
-        "【来源与分类】New York Times · 地缘政治 · 抓取日期 2026-12-15"
+        "【焦点事件】英伟达暂停向中国客户供应多款符合美国出口管制规定的AI芯片",
+        "【核心事实】路透社根据两位知情人士消息报道，英伟达已通知中国客户，暂停发货多款符合美国出口管制规定的人工智能芯片。此举标志该公司对华销售策略的重大转变，长期以来英伟达始终坚持、并力争扩大对中国市场的销售。",
+        "【追踪维度】归属「科技与AI」赛道，由 法广 RFI 中文 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 法广 RFI 中文 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "前沿 AI 迭代、半导体出口管制与网络安全攻防正在重塑大国产业竞争力、企业 CapEx 投向与国际治理规则。",
+        "economicFinance": "资本市场将结合高利率贴现约束、算力资本开支回报率与监管合规成本重估科技板块风险溢价。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（New York Times）抓取的实时重磅实拍头条，主题聚焦“Xi Warns Europe Not to Try to Cut China Out”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "全球科技与 AI 赛道今天传出关键新进展：英伟达暂停向中国客户供应多款符合美国出口管制规定的AI芯片。简单来说，路透社根据两位知情人士消息报道，英伟达已通知中国客户，暂停发货多款符合美国出口管制规定的人工智能芯片。此举标志该公司对华销售策略的重大转变，长期以来英伟达始终坚持、并力争扩大对中国市场的销售。 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "New York Times",
-          "title": "Xi Warns Europe Not to Try to Cut China Out",
-          "url": "https://www.nytimes.com/2026/12/14/world/asia/china-europe-g20-trade-tensions-tariffs.html"
+          "name": "法广 RFI 中文",
+          "title": "英伟达暂停向中国客户供应多款符合美国出口管制规定的AI芯片",
+          "url": "https://www.rfi.fr/cn/%E7%A7%91%E6%8A%80%E4%B8%8E%E6%96%87%E5%8C%96/20261215-%E8%8B%B1%E4%BC%9F%E8%BE%BE%E6%9A%82%E5%81%9C%E5%90%91%E4%B8%AD%E5%9B%BD%E5%AE%A2%E6%88%B7%E4%BE%9B%E5%BA%94%E5%A4%9A%E6%AC%BE%E7%AC%A6%E5%90%88%E7%BE%8E%E5%9B%BD%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E8%A7%84%E5%AE%9A%E7%9A%84ai%E8%8A%AF%E7%89%87"
         },
         {
-          "name": "BBC News",
-          "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
-          "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"
+          "name": "德国之声 DW 中文",
+          "title": "德语媒体：英伟达会成为特朗普的噩梦吗？",
+          "url": "https://www.dw.com/zh/德语媒体：英伟达会成为特朗普的噩梦吗？/a-80221513?maca=chi-rss-chi-all-1127-xml-mrss"
         }
       ]
     },
@@ -151,38 +151,38 @@
       "id": "2026-12-15-04",
       "category": "地缘政治",
       "categoryKey": "geopolitics",
-      "impactScore": 91,
-      "title": "Trump's Florida G20 summit begins Monday with some notable absences",
-      "subtitle": "NPR World 实时焦点 · Mon, 14 Dec 2026 04:03:21 -0500",
-      "keyMetric": "NPR World · 地缘政治",
+      "impactScore": 94,
+      "title": "习近平警告欧洲不要试图将中国排除在外",
+      "subtitle": "纽约时报 · 12月14日 20:40（北京时间）",
+      "keyMetric": "纽约时报 · 地缘政治",
       "photo": {
-        "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/4675x3116+0+0/resize/4675x3116!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fb8%2F4d%2Fdd047fa44df7847242feb321802b%2Fap26348063313718.jpg",
-        "fallbackUrl": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/4675x3116+0+0/resize/4675x3116!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fb8%2F4d%2Fdd047fa44df7847242feb321802b%2Fap26348063313718.jpg",
-        "caption": "Trump's Florida G20 summit begins Monday with some notable absences（NPR World 新闻实拍）",
-        "credit": "NPR World Press Photo"
+        "url": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-g20-bkpf/14int-china-g20-bkpf-mediumSquareAt3X.jpg",
+        "fallbackUrl": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-14T130530Z_159502925_RC2O7PAGBV8R_RTRMADP_3_G20-SUMMIT-1797256098.jpg?resize=1920%2C1440",
+        "caption": "习近平警告欧洲不要试图将中国排除在外（纽约时报 新闻实拍）",
+        "credit": "纽约时报 新闻实拍"
       },
-      "cause": "由全球主流媒体 NPR World 今日重点推送：The Saudi Crown Prince is missing this year's summit. Russian President Vladimir Putin will only attend virtually, while Trump has barred South Africa's President Cyril Ramaphosa.",
+      "cause": "据全球权威媒体 纽约时报 于 12月14日 20:40（北京时间） 重点报道：中国领导人习近平将欧洲的贸易抱怨淡化为暂时的困难，尽管该地区的贸易逆差每天超过 10 亿美元。",
       "keyFacts": [
-        "【原文标题】Trump's Florida G20 summit begins Monday with some notable absences",
-        "【核心提要】The Saudi Crown Prince is missing this year's summit. Russian President Vladimir Putin will only attend virtually, while Trump has barred South Africa's President Cyril Ramaphosa.",
-        "【来源与分类】NPR World · 地缘政治 · 抓取日期 2026-12-15"
+        "【焦点事件】习近平警告欧洲不要试图将中国排除在外",
+        "【核心事实】中国领导人习近平将欧洲的贸易抱怨淡化为暂时的困难，尽管该地区的贸易逆差每天超过 10 亿美元。",
+        "【追踪维度】归属「地缘政治」赛道，由 纽约时报 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 纽约时报 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "大国博弈与区域地缘演变正通过贸易链、航运安全与外交互信持续影响全球宏观稳定与资本风险偏好。",
+        "economicFinance": "短期主要通过避险资产（黄金、短端美债、美元）流向与对应区域风险溢价变化影响资产定价。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（NPR World）抓取的实时重磅实拍头条，主题聚焦“Trump's Florida G20 summit begins Monday with some notable absences”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "今天国际政局出现值得盯紧的重大动向：习近平警告欧洲不要试图将中国排除在外。简单来说，中国领导人习近平将欧洲的贸易抱怨淡化为暂时的困难，尽管该地区的贸易逆差每天超过 10 亿美元。 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "NPR World",
-          "title": "Trump's Florida G20 summit begins Monday with some notable absences",
-          "url": "https://www.npr.org/2026/12/14/nx-s1-6073806/trump-g20-global-summit"
+          "name": "纽约时报",
+          "title": "习近平警告欧洲不要试图将中国排除在外",
+          "url": "https://www.nytimes.com/2026/12/14/world/asia/china-europe-g20-trade-tensions-tariffs.html"
         },
         {
-          "name": "New York Times",
-          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
-          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+          "name": "法广 RFI 中文",
+          "title": "普京线上出席G20峰会 冯德莱恩等促其今日结束选择的战争",
+          "url": "https://www.rfi.fr/cn/%E5%9B%BD%E9%99%85/20261215-%E6%99%AE%E4%BA%AC%E7%BA%BF%E4%B8%8A%E5%87%BA%E5%B8%ADg20%E5%B3%B0%E4%BC%9A-%E5%86%AF%E5%BE%B7%E8%8E%B1%E6%81%A9%E7%AD%89%E4%BF%83%E5%85%B6%E4%BB%8A%E6%97%A5%E7%BB%93%E6%9D%9F%E9%80%89%E6%8B%A9%E7%9A%84%E6%88%98%E4%BA%89"
         }
       ]
     },
@@ -191,238 +191,238 @@
       "id": "2026-12-15-05",
       "category": "地缘政治",
       "categoryKey": "geopolitics",
-      "impactScore": 88,
-      "title": "China earthquake kills 61 as rescuers search for survivors in freezing weather",
-      "subtitle": "BBC News 实时焦点 · Mon, 14 Dec 2026 15:03:43 GMT",
-      "keyMetric": "BBC News · 地缘政治",
+      "impactScore": 92,
+      "title": "G20峰会：普京称乌克兰战争“并非入侵” 贝安德敦促他“立即停止杀戮”",
+      "subtitle": "BBC 中文 · 12月15日 12:27（北京时间）",
+      "keyMetric": "BBC 中文 · 地缘政治",
       "photo": {
-        "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/0c69/live/792a4350-f760-11f1-8606-dbcf1cda6cae.jpg",
-        "fallbackUrl": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/0c69/live/792a4350-f760-11f1-8606-dbcf1cda6cae.jpg",
-        "caption": "China earthquake kills 61 as rescuers search for survivors in freezing weather（BBC News 新闻实拍）",
-        "credit": "BBC News Press Photo"
+        "url": "https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/3eef/live/6436ffd0-f7ea-11f1-8195-9b194497d3ab.jpg",
+        "fallbackUrl": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-14T130530Z_159502925_RC2O7PAGBV8R_RTRMADP_3_G20-SUMMIT-1797256098.jpg?resize=1920%2C1440",
+        "caption": "G20峰会：普京称乌克兰战争“并非入侵” 贝安德敦促他“立即停止杀戮”（BBC 中文 新闻实拍）",
+        "credit": "BBC 中文 新闻实拍"
       },
-      "cause": "由全球主流媒体 BBC News 今日重点推送：Dozens are believed to be trapped as the quake in Gansu collapsed buildings and homes.",
+      "cause": "据全球权威媒体 BBC 中文 于 12月15日 12:27（北京时间） 重点报道：普京透过视讯连线向与会的世界领袖发言，称乌克兰战争“并非入侵”；他还抨击西方对俄罗斯的制裁。",
       "keyFacts": [
-        "【原文标题】China earthquake kills 61 as rescuers search for survivors in freezing weather",
-        "【核心提要】Dozens are believed to be trapped as the quake in Gansu collapsed buildings and homes.",
-        "【来源与分类】BBC News · 地缘政治 · 抓取日期 2026-12-15"
+        "【焦点事件】G20峰会：普京称乌克兰战争“并非入侵” 贝安德敦促他“立即停止杀戮”",
+        "【核心事实】普京透过视讯连线向与会的世界领袖发言，称乌克兰战争“并非入侵”；他还抨击西方对俄罗斯的制裁。",
+        "【追踪维度】归属「地缘政治」赛道，由 BBC 中文 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 BBC 中文 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "大国博弈与区域地缘演变正通过贸易链、航运安全与外交互信持续影响全球宏观稳定与资本风险偏好。",
+        "economicFinance": "短期主要通过避险资产（黄金、短端美债、美元）流向与对应区域风险溢价变化影响资产定价。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（BBC News）抓取的实时重磅实拍头条，主题聚焦“China earthquake kills 61 as rescuers search for survivors in freezing weather”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "今天国际政局出现值得盯紧的重大动向：G20峰会：普京称乌克兰战争“并非入侵” 贝安德敦促他“立即停止杀戮”。简单来说，普京透过视讯连线向与会的世界领袖发言，称乌克兰战争“并非入侵”；他还抨击西方对俄罗斯的制裁。 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "BBC News",
-          "title": "China earthquake kills 61 as rescuers search for survivors in freezing weather",
-          "url": "https://www.bbc.co.uk/news/articles/c6p9d30727jro?at_medium=RSS&at_campaign=rss"
+          "name": "BBC 中文",
+          "title": "G20峰会：普京称乌克兰战争“并非入侵” 贝安德敦促他“立即停止杀戮”",
+          "url": "https://www.bbc.com/zhongwen/articles/c6702l0g178qo/trad?at_medium=RSS&at_campaign=rss"
         },
         {
-          "name": "New York Times",
-          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
-          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+          "name": "法广 RFI 中文",
+          "title": "普京线上出席G20峰会 冯德莱恩等促其今日结束选择的战争",
+          "url": "https://www.rfi.fr/cn/%E5%9B%BD%E9%99%85/20261215-%E6%99%AE%E4%BA%AC%E7%BA%BF%E4%B8%8A%E5%87%BA%E5%B8%ADg20%E5%B3%B0%E4%BC%9A-%E5%86%AF%E5%BE%B7%E8%8E%B1%E6%81%A9%E7%AD%89%E4%BF%83%E5%85%B6%E4%BB%8A%E6%97%A5%E7%BB%93%E6%9D%9F%E9%80%89%E6%8B%A9%E7%9A%84%E6%88%98%E4%BA%89"
         }
       ]
     },
     {
       "rank": 6,
       "id": "2026-12-15-06",
-      "category": "地缘政治",
-      "categoryKey": "geopolitics",
-      "impactScore": 88,
-      "title": "Billionaire Warren Buffett leaves millions for longtime employees",
-      "subtitle": "BBC News 实时焦点 · Mon, 14 Dec 2026 23:27:58 GMT",
-      "keyMetric": "BBC News · 地缘政治",
+      "category": "经济金融",
+      "categoryKey": "finance",
+      "impactScore": 91,
+      "title": "克里姆林宫希望中美俄会晤后发表“联合声明”",
+      "subtitle": "FT 中文网 · 11月17日 00:00（北京时间）",
+      "keyMetric": "FT 中文网 · 经济金融",
       "photo": {
-        "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/d1bd/live/c2a01060-f809-11f1-906d-7944bd3fb881.jpg",
-        "fallbackUrl": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/d1bd/live/c2a01060-f809-11f1-906d-7944bd3fb881.jpg",
-        "caption": "Billionaire Warren Buffett leaves millions for longtime employees（BBC News 新闻实拍）",
-        "credit": "BBC News Press Photo"
+        "url": "https://d1sh1cgb4xvhl.cloudfront.net/unsafe/1200x630/picture/2/000352752_piclink.jpg",
+        "fallbackUrl": "https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2025-11-03T194920Z_927506442_RC27PHA1Q298_RTRMADP_3_USA-FED-COOK-1024x703.jpg",
+        "caption": "克里姆林宫希望中美俄会晤后发表“联合声明”（FT 中文网 新闻实拍）",
+        "credit": "FT 中文网 新闻实拍"
       },
-      "cause": "由全球主流媒体 BBC News 今日重点推送：The legendary philanthropist's wife gets $100m and each of his three children will inherit $20m - less than 1% of his estimated wealth.",
+      "cause": "据全球权威媒体 FT 中文网 于 11月17日 00:00（北京时间） 重点报道：特朗普、习近平和普京将在周四举行史无前例的三方会晤，这已引起国际社会的密切关注。",
       "keyFacts": [
-        "【原文标题】Billionaire Warren Buffett leaves millions for longtime employees",
-        "【核心提要】The legendary philanthropist's wife gets $100m and each of his three children will inherit $20m - less than 1% of his estimated wealth.",
-        "【来源与分类】BBC News · 地缘政治 · 抓取日期 2026-12-15"
+        "【焦点事件】克里姆林宫希望中美俄会晤后发表“联合声明”",
+        "【核心事实】特朗普、习近平和普京将在周四举行史无前例的三方会晤，这已引起国际社会的密切关注。",
+        "【追踪维度】归属「经济金融」赛道，由 FT 中文网 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 FT 中文网 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "该事件直接关联全球主要央行货币政策节奏、美元流动性与主权信用定价，对跨国资本流向具有风向标意义。",
+        "economicFinance": "市场将重点跟踪美元指数（DXY）、欧美日主权债收益率、股指贴现率及跨币种汇率的即时定价反应。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（BBC News）抓取的实时重磅实拍头条，主题聚焦“Billionaire Warren Buffett leaves millions for longtime employees”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "这条经济金融动态与大家的股市、汇率和日常借贷成本息息相关：克里姆林宫希望中美俄会晤后发表“联合声明”。简单来说，特朗普、习近平和普京将在周四举行史无前例的三方会晤，这已引起国际社会的密切关注。 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "BBC News",
-          "title": "Billionaire Warren Buffett leaves millions for longtime employees",
-          "url": "https://www.bbc.co.uk/news/articles/cmz9dzz9jzzyo?at_medium=RSS&at_campaign=rss"
+          "name": "FT 中文网",
+          "title": "克里姆林宫希望中美俄会晤后发表“联合声明”",
+          "url": "https://www.ftchinese.com/story/001111389"
         },
         {
-          "name": "New York Times",
-          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
-          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+          "name": "CNBC 财经",
+          "title": "人工智能测试初创公司与 OpenAI 相关，Anthropic 流氓代理违规融资 2 亿美元",
+          "url": "https://www.cnbc.com/2026/12/15/irregular-ai-funding-round.html"
         }
       ]
     },
     {
       "rank": 7,
       "id": "2026-12-15-07",
-      "category": "地缘政治",
-      "categoryKey": "geopolitics",
-      "impactScore": 88,
-      "title": "Earthquake in Northwest China Kills at Least 62",
-      "subtitle": "New York Times 实时焦点 · Mon, 14 Dec 2026 13:28:09 +0000",
-      "keyMetric": "New York Times · 地缘政治",
+      "category": "娱乐文化",
+      "categoryKey": "entertainment",
+      "impactScore": 91,
+      "title": "安德烈亚·波切利 (Andrea Bocelli) 在特朗普海湖庄园为 G20 领导人表演引发争议",
+      "subtitle": "Variety 娱乐 · 12月15日 21:01（北京时间）",
+      "keyMetric": "Variety 娱乐 · 娱乐文化",
       "photo": {
-        "url": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-quake-zkgm/14int-china-quake-zkgm-mediumSquareAt3X.jpg",
-        "fallbackUrl": "https://static01.nyt.com/images/2026/12/14/multimedia/14int-china-quake-zkgm/14int-china-quake-zkgm-mediumSquareAt3X.jpg",
-        "caption": "Earthquake in Northwest China Kills at Least 62（New York Times 新闻实拍）",
-        "credit": "New York Times Press Photo"
+        "url": "https://variety.com/wp-content/uploads/2026/12/BocelliTrump.jpg",
+        "fallbackUrl": "https://i.guim.co.uk/img/media/d5d4adbd2752416040b3751ea86374afdcc088eb/1031_0_2171_1738/master/2171.jpg?width=1200&height=900&quality=85&auto=format&fit=crop&s=0ef0bb748713420b843966199c372daf",
+        "caption": "安德烈亚·波切利 (Andrea Bocelli) 在特朗普海湖庄园为 G20 领导人表演引发争议（Variety 娱乐 新闻实拍）",
+        "credit": "Variety 娱乐 新闻实拍"
       },
-      "cause": "由全球主流媒体 New York Times 今日重点推送：Rescuers struggled in icy conditions after a 5.4-magnitude quake struck the remote Gansu Province, damaging thousands of homes.",
+      "cause": "据全球权威媒体 Variety 娱乐 于 12月15日 21:01（北京时间） 重点报道：安德里亚·波切利 (Andrea Bocelli) 因周一晚上在美国总统佛罗里达州海湖庄园为唐纳德·特朗普 (Donald Trump) 和G20 (G20) 领导人表演而在意大利受到批评。上周，琼·贝兹 (Joan Baez) 在接受当地日报 Corriere della 采访时抨击这位意大利男高音“可怕的政治观点”后，波切利与特朗普的密切关系受到密切关注 [...]",
       "keyFacts": [
-        "【原文标题】Earthquake in Northwest China Kills at Least 62",
-        "【核心提要】Rescuers struggled in icy conditions after a 5.4-magnitude quake struck the remote Gansu Province, damaging thousands of homes.",
-        "【来源与分类】New York Times · 地缘政治 · 抓取日期 2026-12-15"
+        "【焦点事件】安德烈亚·波切利 (Andrea Bocelli) 在特朗普海湖庄园为 G20 领导人表演引发争议",
+        "【核心事实】安德里亚·波切利 (Andrea Bocelli) 因周一晚上在美国总统佛罗里达州海湖庄园为唐纳德·特朗普 (Donald Trump) 和G20 (G20) 领导人表演而在意大利受到批评。上周，琼·贝兹 (Joan Baez) 在接受当地日报 Corriere della 采访时抨击这位意大利男高音“可怕的政治观点”后，波切利与特朗普的密切关系受到密切关注 [...]",
+        "【追踪维度】归属「娱乐文化」赛道，由 Variety 娱乐 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 Variety 娱乐 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "头部影视内容与文化消费趋势直观折射居民服务支出分化与全球传媒巨头的商业化护城河。",
+        "economicFinance": "直接影响上市影视传媒集团、院线及流媒体平台的季度票房现金流预期与 IP 衍生品估值。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（New York Times）抓取的实时重磅实拍头条，主题聚焦“Earthquake in Northwest China Kills at Least 62”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "今天全球文娱圈最受关注的重磅话题来了：安德烈亚·波切利 (Andrea Bocelli) 在特朗普海湖庄园为 G20 领导人表演引发争议。简单来说，安德里亚·波切利 (Andrea Bocelli) 因周一晚上在美国总统佛罗里达州海湖庄园为唐纳德·特朗普 (Donald Trump) 和G20 (G20) 领导人表演而在意大利受到批评。上周，琼·贝兹 (Joan B…… 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "New York Times",
-          "title": "Earthquake in Northwest China Kills at Least 62",
-          "url": "https://www.nytimes.com/2026/12/14/world/asia/china-earthquake-gansu.html"
+          "name": "Variety 娱乐",
+          "title": "安德烈亚·波切利 (Andrea Bocelli) 在特朗普海湖庄园为 G20 领导人表演引发争议",
+          "url": "https://variety.com/2026/music/global/andrea-bocelli-backlash-trump-mar-a-lago-performance-1236975011/"
         },
         {
-          "name": "BBC News",
-          "title": "Putin tells G20 Ukraine war is not an invasion as Burnham urges him to 'end killing now'",
-          "url": "https://www.bbc.co.uk/news/articles/cwe9kepe14mdo?at_medium=RSS&at_campaign=rss"
+          "name": "CNBC 财经",
+          "title": "Apple 开始从休斯顿发货第一批美国制造的 Mac mini",
+          "url": "https://www.cnbc.com/2026/12/15/apple-starts-shipping-first-us-made-mac-minis-from-houston.html"
         }
       ]
     },
     {
       "rank": 8,
       "id": "2026-12-15-08",
-      "category": "地缘政治",
-      "categoryKey": "geopolitics",
-      "impactScore": 88,
-      "title": "Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry",
-      "subtitle": "NPR World 实时焦点 · Mon, 14 Dec 2026 07:42:40 -0500",
-      "keyMetric": "NPR World · 地缘政治",
+      "category": "经济金融",
+      "categoryKey": "finance",
+      "impactScore": 91,
+      "title": "英伟达风波引发芯片出口限制担忧，中国AI企业股价大跌",
+      "subtitle": "FT 中文网 · 11月13日 00:00（北京时间）",
+      "keyMetric": "FT 中文网 · 经济金融",
       "photo": {
-        "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/7305x4870+0+0/resize/7305x4870!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F68%2F57%2Fe4f220f6414a8e549795a3758389%2Fap25281637940468.jpg",
-        "fallbackUrl": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/7305x4870+0+0/resize/7305x4870!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F68%2F57%2Fe4f220f6414a8e549795a3758389%2Fap25281637940468.jpg",
-        "caption": "Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry（NPR World 新闻实拍）",
-        "credit": "NPR World Press Photo"
+        "url": "https://d1sh1cgb4xvhl.cloudfront.net/unsafe/1200x630/picture/0/000313870_piclink.jpg",
+        "fallbackUrl": "https://d3i6fh83elv35t.cloudfront.net/static/2026/12/2025-11-03T194920Z_927506442_RC27PHA1Q298_RTRMADP_3_USA-FED-COOK-1024x703.jpg",
+        "caption": "英伟达风波引发芯片出口限制担忧，中国AI企业股价大跌（FT 中文网 新闻实拍）",
+        "credit": "FT 中文网 新闻实拍"
       },
-      "cause": "由全球主流媒体 NPR World 今日重点推送：Three years after Hamas launched attacks from Gaza, Israel's new Prime Minister Gadi Eisenkot has launched a long-delayed independent investigation into the country's intelligence failures.",
+      "cause": "据全球权威媒体 FT 中文网 于 11月13日 00:00（北京时间） 重点报道：现已辞职的英伟达CEO黄仁勋此前一直支持美国继续对华销售芯片。",
       "keyFacts": [
-        "【原文标题】Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry",
-        "【核心提要】Three years after Hamas launched attacks from Gaza, Israel's new Prime Minister Gadi Eisenkot has launched a long-delayed independent investigation into the country's intelligence failures.",
-        "【来源与分类】NPR World · 地缘政治 · 抓取日期 2026-12-15"
+        "【焦点事件】英伟达风波引发芯片出口限制担忧，中国AI企业股价大跌",
+        "【核心事实】现已辞职的英伟达CEO黄仁勋此前一直支持美国继续对华销售芯片。",
+        "【追踪维度】归属「经济金融」赛道，由 FT 中文网 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 FT 中文网 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「地缘政治」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "该事件直接关联全球主要央行货币政策节奏、美元流动性与主权信用定价，对跨国资本流向具有风向标意义。",
+        "economicFinance": "市场将重点跟踪美元指数（DXY）、欧美日主权债收益率、股指贴现率及跨币种汇率的即时定价反应。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（NPR World）抓取的实时重磅实拍头条，主题聚焦“Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "这条经济金融动态与大家的股市、汇率和日常借贷成本息息相关：英伟达风波引发芯片出口限制担忧，中国AI企业股价大跌。简单来说，现已辞职的英伟达CEO黄仁勋此前一直支持美国继续对华销售芯片。 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "NPR World",
-          "title": "Breaking with Netanyahu, Israel's new government launches Oct. 7 inquiry",
-          "url": "https://www.npr.org/2026/12/14/nx-s1-6078064/israels-new-govt-oct-7-inquiry"
+          "name": "FT 中文网",
+          "title": "英伟达风波引发芯片出口限制担忧，中国AI企业股价大跌",
+          "url": "https://www.ftchinese.com/story/001111367"
         },
         {
-          "name": "New York Times",
-          "title": "G20 Live Updates: Divisions Over War in Ukraine Show as Putin Addresses Summit",
-          "url": "https://www.nytimes.com/live/2026/12/14/us/trump-g20-summit"
+          "name": "CNBC 财经",
+          "title": "人工智能测试初创公司与 OpenAI 相关，Anthropic 流氓代理违规融资 2 亿美元",
+          "url": "https://www.cnbc.com/2026/12/15/irregular-ai-funding-round.html"
         }
       ]
     },
     {
       "rank": 9,
       "id": "2026-12-15-09",
-      "category": "娱乐文化",
-      "categoryKey": "entertainment",
-      "impactScore": 85,
-      "title": "Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’",
-      "subtitle": "Variety 实时焦点 · Tue, 15 Dec 2026 00:45:22 +0000",
-      "keyMetric": "Variety · 娱乐文化",
+      "category": "科技与AI",
+      "categoryKey": "tech",
+      "impactScore": 91,
+      "title": "德语媒体：英伟达会成为特朗普的噩梦吗？",
+      "subtitle": "德国之声 DW 中文 · 12月14日 22:57（北京时间）",
+      "keyMetric": "德国之声 DW 中文 · 科技与AI",
       "photo": {
-        "url": "https://variety.com/wp-content/uploads/2026/12/GettyImages-2308376811.jpg",
-        "fallbackUrl": "https://variety.com/wp-content/uploads/2026/12/GettyImages-2308376811.jpg",
-        "caption": "Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’（Variety 新闻实拍）",
-        "credit": "Variety Press Photo"
+        "url": "https://static.dw.com/image/75070893_6.jpg",
+        "fallbackUrl": "https://www.aljazeera.com/wp-content/uploads/2026/12/2026-12-13T230653Z_219691367_RC257PAZLYEQ_RTRMADP_3_AUSTRALIA-CYBER-1797209382.jpg?resize=1920%2C1440",
+        "caption": "德语媒体：英伟达会成为特朗普的噩梦吗？（德国之声 DW 中文 新闻实拍）",
+        "credit": "德国之声 DW 中文 新闻实拍"
       },
-      "cause": "由全球主流媒体 Variety 今日重点推送：Carrie Coon took to X over the weekend to respond to the notion that female actors aren’t working with female directors at a high enough rate, thus contributing to the disparity between them and their male counterparts. The “Gilded Age” actress’s comments were in response to a post from the anonymous account Hollywood Gadfly on […]",
+      "cause": "据全球权威媒体 德国之声 DW 中文 于 12月14日 22:57（北京时间） 重点报道：《法兰克福汇报》评论指出，国会听证活动之后，黄仁勋的婚外情正在演变成围绕白宫的严重政治丑闻，甚至有可能会触发针对特朗普总统的弹劾程序。《新苏黎世报》评论称，G20期间的特习会或许会延长中美贸易休战期，但英伟达事件却给两国贸易关系增添了新的变数。",
       "keyFacts": [
-        "【原文标题】Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’",
-        "【核心提要】Carrie Coon took to X over the weekend to respond to the notion that female actors aren’t working with female directors at a high enough rate, thus contributing to the disparity between them and their male counterparts. The “Gilded Age” actress’s comments were in response to a post from the anonymous account Hollywood Gadfly on […]",
-        "【来源与分类】Variety · 娱乐文化 · 抓取日期 2026-12-15"
+        "【焦点事件】德语媒体：英伟达会成为特朗普的噩梦吗？",
+        "【核心事实】《法兰克福汇报》评论指出，国会听证活动之后，黄仁勋的婚外情正在演变成围绕白宫的严重政治丑闻，甚至有可能会触发针对特朗普总统的弹劾程序。《新苏黎世报》评论称，G20期间的特习会或许会延长中美贸易休战期，但英伟达事件却给两国贸易关系增添了新的变数。",
+        "【追踪维度】归属「科技与AI」赛道，由 德国之声 DW 中文 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 德国之声 DW 中文 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「娱乐文化」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "前沿 AI 迭代、半导体出口管制与网络安全攻防正在重塑大国产业竞争力、企业 CapEx 投向与国际治理规则。",
+        "economicFinance": "资本市场将结合高利率贴现约束、算力资本开支回报率与监管合规成本重估科技板块风险溢价。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（Variety）抓取的实时重磅实拍头条，主题聚焦“Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "全球科技与 AI 赛道今天传出关键新进展：德语媒体：英伟达会成为特朗普的噩梦吗？。简单来说，《法兰克福汇报》评论指出，国会听证活动之后，黄仁勋的婚外情正在演变成围绕白宫的严重政治丑闻，甚至有可能会触发针对特朗普总统的弹劾程序。《新苏黎世报》评论称，G20期间的特习会或许会延长中美贸易休战期，但英伟达事件却给两国…… 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "Variety",
-          "title": "Carrie Coon Slams Claim Actresses Aren’t Supporting Female Directors: ‘Most Of Us’ Are Not ‘Stars’ and Our ‘Attachment Does Not Guarantee Financing’",
-          "url": "https://variety.com/2026/film/news/carrie-coon-actresses-not-supporting-women-directors-1236974598/"
+          "name": "德国之声 DW 中文",
+          "title": "德语媒体：英伟达会成为特朗普的噩梦吗？",
+          "url": "https://www.dw.com/zh/德语媒体：英伟达会成为特朗普的噩梦吗？/a-80221513?maca=chi-rss-chi-all-1127-xml-mrss"
         },
         {
-          "name": "BBC News",
-          "title": "Satellite images reveal scale of Serbia blast damage",
-          "url": "https://www.bbc.co.uk/news/videos/cw8084m18ry3o?at_medium=RSS&at_campaign=rss"
+          "name": "法广 RFI 中文",
+          "title": "英伟达暂停向中国客户供应多款符合美国出口管制规定的AI芯片",
+          "url": "https://www.rfi.fr/cn/%E7%A7%91%E6%8A%80%E4%B8%8E%E6%96%87%E5%8C%96/20261215-%E8%8B%B1%E4%BC%9F%E8%BE%BE%E6%9A%82%E5%81%9C%E5%90%91%E4%B8%AD%E5%9B%BD%E5%AE%A2%E6%88%B7%E4%BE%9B%E5%BA%94%E5%A4%9A%E6%AC%BE%E7%AC%A6%E5%90%88%E7%BE%8E%E5%9B%BD%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E8%A7%84%E5%AE%9A%E7%9A%84ai%E8%8A%AF%E7%89%87"
         }
       ]
     },
     {
       "rank": 10,
       "id": "2026-12-15-10",
-      "category": "经济金融",
-      "categoryKey": "finance",
-      "impactScore": 84,
-      "title": "CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem",
-      "subtitle": "CNBC 实时焦点 · Mon, 14 Dec 2026 23:41:35 GMT",
-      "keyMetric": "CNBC · 经济金融",
+      "category": "能源产业",
+      "categoryKey": "energy",
+      "impactScore": 91,
+      "title": "G20 实时更新：世界领导人将重点关注能源安全和人工智能",
+      "subtitle": "纽约时报 · 12月15日 22:03（北京时间）",
+      "keyMetric": "纽约时报 · 能源产业",
       "photo": {
-        "url": "https://image.cnbcfm.com/api/v1/image/108569852-1797209903720-gettyimages-2296339884-TRUMP_XI.jpeg?v=1797210089&w=1920&h=1080",
-        "fallbackUrl": "https://image.cnbcfm.com/api/v1/image/108569852-1797209903720-gettyimages-2296339884-TRUMP_XI.jpeg?v=1797210089&w=1920&h=1080",
-        "caption": "CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem（CNBC 新闻实拍）",
-        "credit": "CNBC Press Photo"
+        "url": "https://static01.nyt.com/images/2026/12/15/multimedia/15g20-live-promo-cgtw/15g20-live-promo-cgtw-mediumSquareAt3X.jpg",
+        "fallbackUrl": "https://i.guim.co.uk/img/media/a71aa36c30d94490e92d461073ff8a81441d21b6/349_0_2913_2329/master/2913.jpg?width=1200&height=900&quality=85&auto=format&fit=crop&s=3792af999494e9ef431ce54f204ae324",
+        "caption": "G20 实时更新：世界领导人将重点关注能源安全和人工智能（纽约时报 新闻实拍）",
+        "credit": "纽约时报 新闻实拍"
       },
-      "cause": "由全球主流媒体 CNBC 今日重点推送：China's exports continue to surge as U.S.-China trade talks leave businesses uncertain about their rare earth supplies.",
+      "cause": "据全球权威媒体 纽约时报 于 12月15日 22:03（北京时间） 重点报道：峰会上的一些官员表达了对中东冲突及其对燃油价格影响的担忧。特朗普总统将通过与中国国家主席习近平共进晚餐来结束为期两天的活动。",
       "keyFacts": [
-        "【原文标题】CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem",
-        "【核心提要】China's exports continue to surge as U.S.-China trade talks leave businesses uncertain about their rare earth supplies.",
-        "【来源与分类】CNBC · 经济金融 · 抓取日期 2026-12-15"
+        "【焦点事件】G20 实时更新：世界领导人将重点关注能源安全和人工智能",
+        "【核心事实】峰会上的一些官员表达了对中东冲突及其对燃油价格影响的担忧。特朗普总统将通过与中国国家主席习近平共进晚餐来结束为期两天的活动。",
+        "【追踪维度】归属「能源产业」赛道，由 纽约时报 一手发布，已同步入库 2026-12-15 每日归档。"
       ],
-      "currentOutcome": "事件正由全球主流媒体持续跟踪报道，点击下方原文 Source 链接可直达一手页面。在仓库 Secrets 配置 GEMINI_API_KEY 后，系统将于每日北京时间 08:00 自动生成全中文深度宏微观解析。",
+      "currentOutcome": "事件正由全球主流媒体持续滚动跟进，点击下方 纽约时报 原文链接即可直达一手页面查看最新进展。",
       "impact": {
-        "globalMacro": "该事件属于当日全球高关注度「经济金融」焦点，可能对跨国政策协调、地缘安全预期及公众舆论产生外溢影响。",
-        "economicFinance": "金融市场将结合最新通胀、利率及汇率预期评估该事件对相关行业估值、风险溢价与资本流向的短期冲击。"
+        "globalMacro": "能源供给、产区政策或关键航道变动将直接传导至全球工业成本、欧洲能源安全格局与大宗商品风险溢价。",
+        "economicFinance": "短期通过国际原油与天然气期货价格、航运保费及能源巨头资本开支节奏向二级市场传导。"
       },
-      "plainLanguage": "这是今日自动从全球五大主流媒体（CNBC）抓取的实时重磅实拍头条，主题聚焦“CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem”。当前为免 API Key 的实时 RSS 兜底模式，已为您保留真实新闻照片与权威原文链接；配置 GEMINI_API_KEY 后将自动升级为全中文大白话深度版。",
+      "plainLanguage": "这条能源消息直接牵动油价、气价和工业成本：G20 实时更新：世界领导人将重点关注能源安全和人工智能。简单来说，峰会上的一些官员表达了对中东冲突及其对燃油价格影响的担忧。特朗普总统将通过与中国国家主席习近平共进晚餐来结束为期两天的活动。 可直接点击下方权威信源链接了解后续变化。",
       "sources": [
         {
-          "name": "CNBC",
-          "title": "CNBC's The China Connection newsletter: Trump and Xi haven't solved the rare earths problem",
-          "url": "https://www.cnbc.com/2026/12/14/cnbcs-the-china-connection-newsletter-trump-and-xi-havent-solved-the-rare-earths-problem.html"
+          "name": "纽约时报",
+          "title": "G20 实时更新：世界领导人将重点关注能源安全和人工智能",
+          "url": "https://www.nytimes.com/live/2026/12/15/us/trump-g20-summit"
         },
         {
-          "name": "Al Jazeera",
-          "title": "Al Jazeera World Desk",
-          "url": "https://www.aljazeera.com"
+          "name": "德国之声 DW 中文",
+          "title": "行业协会：2019年来德国钢铁行业已流失5万工作岗位",
+          "url": "https://www.dw.com/zh/行业协会：2019年来德国钢铁行业已流失5万工作岗位/a-80220564?maca=chi-rss-chi-all-1127-xml-mrss"
         }
       ]
     }
