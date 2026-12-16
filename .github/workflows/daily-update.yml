@@ -22,6 +22,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  models: read
 
 concurrency:
   group: "pages-daily-macro"
@@ -42,9 +43,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch Global Top 10 News (Gemini Deep Mode or Top-5 RSS Fallback)
+      - name: Fetch & Synthesize Global Top 10 (Gemini / GitHub Models AI Deep Edition)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FORCE_REFRESH: ${{ github.event.inputs.force_refresh || 'false' }}
         run: node scripts/daily_update.mjs
 

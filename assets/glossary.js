@@ -347,5 +347,61 @@ window.MACRO_GLOSSARY = [
     category: "货币与财政",
     definition: "韩国证券交易所最具代表性的基准股市指数，其中三星电子、SK 海力士等半导体与存储芯片巨头权重极高。",
     macroMeaning: "素有“全球贸易与 AI 半导体周期金丝雀”之称，对中国宏观数据、美国芯片管制与全球科技股风偏极其敏感。"
+  },
+  {
+    term: "核心 PPI",
+    aliases: ["核心 PPI", "核心PPI"],
+    en: "Core Producer Price Index",
+    category: "货币与财政",
+    definition: "剔除波动剧烈的食品与能源（如汽油）后的生产者物价指数，更能准确反映服务业与工业供应链的潜在黏性通胀趋势。",
+    macroMeaning: "当汽油暴跌拉低名义 PPI 但核心 PPI 反而跳涨（如受 AI 硬件与服务业推动）时，央行往往会坚持鹰派加息而非被低油价误导。"
+  },
+  {
+    term: "核心 PCE",
+    aliases: ["核心 PCE", "核心PCE", "PCE"],
+    en: "Core Personal Consumption Expenditures Price Index",
+    category: "货币与财政",
+    definition: "美联储制定货币政策时最看重的官方核心通胀锚定指标，覆盖医疗、金融服务等更广范围且随消费权重动态调整。",
+    macroMeaning: "核心 PPI 中的多项服务业与电子硬件分项直接输入核心 PCE 计算；一旦核心 PCE 持续远离 2% 目标，美联储几乎不可能开启降息。"
+  },
+  {
+    term: "高收益信用利差",
+    aliases: ["高收益信用利差", "信用利差"],
+    en: "High-Yield Credit Spread",
+    category: "货币与财政",
+    definition: "信用评级较低（非投资级/垃圾债）企业债券收益率与同期限无风险美国国债收益率之间的利差。",
+    macroMeaning: "衡量金融体系违约恐慌与流动性松紧的领先风向标；利差创周期新高往往预示中小企业再融资压力剧增、权益市场风险偏好收缩。"
+  },
+  {
+    term: "RCE (远程代码执行)",
+    aliases: ["RCE", "远程代码执行"],
+    en: "Remote Code Execution",
+    category: "科技与资本",
+    definition: "网络安全领域危害等级最高的漏洞利用形态，攻击者无需物理接触即可通过网络在目标服务器上任意运行恶意指令并接管系统。",
+    macroMeaning: "当 GPT-6 Cyber 等前沿 AI 模型具备动态构造 100% RCE 的自主攻击能力，各国基础设施与金融机构必须将网安预算全面转向 AI 实时对抗。"
+  },
+  {
+    term: "关键矿产",
+    aliases: ["关键矿产", "稀土"],
+    en: "Critical Minerals & Rare Earths",
+    category: "能源与大宗",
+    definition: "对新能源汽车、半导体、AI 数据中心及现代军工不可或缺且供应链高度集中的战略资源，涵盖锂、钴、镍、铜及重稀土等。",
+    macroMeaning: "正迅速取代传统石油成为大国贸易谈判与“小多边”结盟（如巴加墨三边框架）的核心战略筹码。"
+  },
+  {
+    term: "认股权证",
+    aliases: ["认股权证"],
+    en: "Equity Warrants",
+    category: "科技与资本",
+    definition: "发行方授予持有人在未来特定期限内以约定价格认购一定数量公司股票的期权合约。",
+    macroMeaning: "北美云巨头（如 AWS）在向芯片商（如意法半导体）下达数十亿美元长约时附带认股权证，既能锁定稀缺产能，又能分享上游业绩暴涨的股权红利。"
+  },
+  {
+    term: "磷化铟 (InP)",
+    aliases: ["磷化铟", "InP"],
+    en: "Indium Phosphide",
+    category: "科技与资本",
+    definition: "一种具备极高电子迁移率与直接带隙特性的化合物半导体材料，是制造超高速 AI 数据中心光通信激光器芯片的核心衬底材料。",
+    macroMeaning: "随着万卡/十万卡 AI 集群全面迈向“光进铜退”，掌握高纯度 InP 激光芯片产能的厂商正享有极强议价权与长约能见度。"
   }
 ];

@@ -594,7 +594,10 @@ ${JSON.stringify(compactInput)}
     // 直接原地同步云端高质量深度版，绝不用浅层 RSS 覆盖掉深度内容！
     if (!apiKey && remoteIndex && Array.isArray(remoteIndex.editions)) {
       const todayEntry = remoteIndex.editions.find((e) => e.date === dateInfo.iso);
-      if (todayEntry && (todayEntry.mode === "curated" || todayEntry.mode === "gemini")) {
+      if (
+        todayEntry &&
+        (todayEntry.mode === "curated" || todayEntry.mode === "gemini" || todayEntry.mode === "github-models")
+      ) {
         try {
           const er = await fetch(`${todayEntry.file}?t=${Date.now()}`, { cache: "no-store" });
           if (er.ok) {
