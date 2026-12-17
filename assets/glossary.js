@@ -403,5 +403,45 @@ window.MACRO_GLOSSARY = [
     category: "科技与资本",
     definition: "一种具备极高电子迁移率与直接带隙特性的化合物半导体材料，是制造超高速 AI 数据中心光通信激光器芯片的核心衬底材料。",
     macroMeaning: "随着万卡/十万卡 AI 集群全面迈向“光进铜退”，掌握高纯度 InP 激光芯片产能的厂商正享有极强议价权与长约能见度。"
+  },
+  {
+    term: "MPC (货币政策委员会)",
+    aliases: ["MPC", "货币政策委员会"],
+    en: "Monetary Policy Committee",
+    category: "货币与财政",
+    definition: "英国央行（BoE）由 9 名委员组成的利率最高决策机构，通过公开投票（如 5 比 4）决定基准利率与量化紧缩节奏。",
+    macroMeaning: "MPC 的投票分歧比例是研判英央行下一次会议是否转向加息或降息的最精准领先指标；5:4 险胜按兵不动往往预示下一次会议仍有极高调息概率。"
+  },
+  {
+    term: "FTC (美国联邦贸易委员会)",
+    aliases: ["FTC", "联邦贸易委员会"],
+    en: "Federal Trade Commission",
+    category: "科技与资本",
+    definition: "美国负责反垄断执法、消费者权益保护与商业数据隐私监管的核心独立联邦机构。",
+    macroMeaning: "在国会尚未出台统一 AI 联邦立法前，FTC 通过隐私与儿童保护罚单（如对谷歌开出 10 亿美元和解金）正成为实质塑造科技巨头 AI 产品形态的关键闸门。"
+  },
+  {
+    term: "实体清单",
+    aliases: ["实体清单", "Entity List"],
+    en: "U.S. Commerce Entity List",
+    category: "地缘与贸易",
+    definition: "美国商务部工业与安全局（BIS）维护的出口管制黑名单，上榜企业未经特许不得获取含美方技术的芯片、软件或制造设备。",
+    macroMeaning: "美方正将实体清单审查范围从终端研发企业延伸至东南亚算力转运与云租赁中间商，直接重塑全球 AI 硬件供应链格局。"
+  },
+  {
+    term: "近月贴水 (Backwardation)",
+    aliases: ["近月贴水", "Backwardation"],
+    en: "Commodity Backwardation",
+    category: "能源与大宗",
+    definition: "大宗商品期货市场中，近期交割合约价格高于远期合约价格的结构形态（又称现货升水）。",
+    macroMeaning: "当霍尔木兹海峡或巴士拉港突发油轮遇袭时，原油期货近月贴水迅速走阔，反映现货市场对即期断供的极度恐慌，而非远期需求预期改善。"
+  },
+  {
+    term: "PASO 强制初选",
+    aliases: ["PASO", "强制初选"],
+    en: "Primarias Abiertas, Simultáneas y Obligatorias",
+    category: "地缘与贸易",
+    definition: "阿根廷自 2009 年起在大选年 8 月举行的全民公开同步强制初选制度，常被视为大选终局前的全国压力测试。",
+    macroMeaning: "历史上多次出现 PASO 初选爆冷触发阿根廷比索与主权债单日崩盘；暂停 2027 年 PASO 显著降低了阿根廷资产的提前政治波动风险。"
   }
 ];

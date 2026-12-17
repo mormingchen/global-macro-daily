@@ -596,7 +596,7 @@ ${JSON.stringify(compactInput)}
       const todayEntry = remoteIndex.editions.find((e) => e.date === dateInfo.iso);
       if (
         todayEntry &&
-        (todayEntry.mode === "curated" || todayEntry.mode === "gemini" || todayEntry.mode === "github-models")
+        ["curated", "gemini", "ai", "github-models"].includes(todayEntry.mode)
       ) {
         try {
           const er = await fetch(`${todayEntry.file}?t=${Date.now()}`, { cache: "no-store" });

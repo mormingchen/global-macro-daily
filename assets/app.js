@@ -429,7 +429,10 @@
     const localLive = state.liveEditions[dateKey];
     const remoteIsDeep =
       manifestItem &&
-      (manifestItem.mode === "curated" || manifestItem.mode === "gemini" || manifestItem.mode === "github-models");
+      (manifestItem.mode === "curated" ||
+        manifestItem.mode === "gemini" ||
+        manifestItem.mode === "ai" ||
+        manifestItem.mode === "github-models");
     const localIsShallowRss = localLive && localLive.mode === "live-rss";
 
     if (localLive && !(remoteIsDeep && localIsShallowRss)) {
@@ -473,6 +476,7 @@
     const modeMap = {
       curated: "深度精编版",
       gemini: "AI 中文深度版",
+      ai: "AI 中文深度版",
       "github-models": "AI 中文深度版",
       rss: "全球媒体中文实时版",
       "live-gemini": "AI 中文深度 · 实时更新",

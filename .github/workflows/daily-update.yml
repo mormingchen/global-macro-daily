@@ -22,7 +22,6 @@ permissions:
   contents: write
   pages: write
   id-token: write
-  models: read
 
 concurrency:
   group: "pages-daily-macro"
@@ -43,10 +42,20 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fetch & Synthesize Global Top 10 (Gemini / GitHub Models AI Deep Edition)
+      - name: Fetch & Synthesize Global Top 10 (Multi-LLM Deep Edition + Strict Quality Gate)
         env:
+          # 支持任意一种密钥（配任一即可自动生成与前一天看齐的高密度中文深度精编版）：
+          # 推荐免费：GEMINI_API_KEY (Google AI Studio) / GROQ_API_KEY / OPENROUTER_API_KEY
+          # 或低成本商用：DEEPSEEK_API_KEY / OPENAI_API_KEY / 自定义 LLM_API_KEY + LLM_BASE_URL + LLM_MODEL
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          REQUIRE_AI_QUALITY: 'true'
           FORCE_REFRESH: ${{ github.event.inputs.force_refresh || 'false' }}
         run: node scripts/daily_update.mjs
 
@@ -82,6 +91,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+
+      - name: Wait for artifact indexing
+        run: sleep 5
 
       - name: Deploy to GitHub Pages
         id: deployment

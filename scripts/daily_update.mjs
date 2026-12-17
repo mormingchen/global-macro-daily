@@ -1,20 +1,20 @@
 #!/usr/bin/env node
 /**
- * 全球宏观 · 每日十大焦点看板 — GitHub Actions 自动每日深度采编与更新引擎 v3
+ * 全球宏观 · 每日十大焦点看板 — GitHub Actions 自动每日深度采编与更新引擎 v4
  * 运行环境：Node.js 22+（零第三方依赖）
  *
- * 永久质量保障架构（严格向 12.14 / 12.15 / 12.16 深度精编版看齐）：
- * 1. 严格时效过滤（<= 48 小时）：彻底剔除无有效日期或超期旧闻（如 FT 免费源里的上月文章）
- * 2. 跨日去重 + 同日主题聚类：自动比对前 2 日归档防止连续两天炒冷饭；同日相似主题聚合为 1 条事件并仅挂载真正相关的同事件多源链接（严禁乱贴无关链接）
- * 3. 全文正文抽取 + 高清实拍校验：优先抽取原网页多段落正文与 og:image，自动升级 BBC/Al Jazeera/NYT/Guardian/CNA 图片参数并严格校验 >=720px & >=22KB，屏蔽 403 热链与社交水印图
- * 4. 零配置双 AI 深度写作引擎：
- *    - 优先引擎：GEMINI_API_KEY（gemini-2.5-flash）
- *    - 内置免密引擎：GitHub Actions 自带 GITHUB_TOKEN + permissions.models: read，直接调用 GitHub Models（openai/gpt-4.1 -> openai/gpt-4o -> deepseek/DeepSeek-V3-0324）
- *    - 采用“2 批次 × 5 条深度精写 + 总编导语汇总”架构，避免单次输出截断，确保 TOP 01–10 每一条均达到 130–220 字扎实起因、4 条数据事实、精准双视角影响与生动「说人话版」
- * 5. 自动质量审计门禁（auditEditionQuality）：自动拦截敷衍套话、双括号错字（如 G20（G20））、重复条目与低质配图
+ * 永久质量铁律（每一天必须向前一天看齐，绝不允许低质模板上线）：
+ * 1. 严格 48 小时时效门禁 + 跨日去重 + 中英文跨语种主题聚类
+ * 2. 反付费墙正文优选：同一新闻聚类内自动将“全文最饱满的非付费墙媒体正文（如 BBC/CNA/Al Jazeera）”提权为主事实源，同时保留 2–3 家权威媒体原文链接
+ * 3. 高清实拍硬校验：严格校验 >=720px & >=22KB，屏蔽 403 热链与社交水印图，绝不使用 AI 生成配图
+ * 4. 多引擎 AI 深度写作（已彻底移除 2026-07-30 下线的 GitHub Models）：
+ *    自动按顺序检测可用密钥：GEMINI_API_KEY -> DEEPSEEK_API_KEY -> OPENAI_API_KEY -> OPENROUTER_API_KEY -> GROQ_API_KEY -> 自定义 LLM_API_KEY (+ LLM_BASE_URL + LLM_MODEL)
+ *    采用“5+5 分批精编 + 总编导语与市场脉搏”架构，并自动读取前一日归档作为字数与深度基线
+ * 5. 严苛质量门禁（REQUIRE_AI_QUALITY=true 时生效）：
+ *    若未配置任何有效 AI 密钥、或 AI 输出未通过“零套话 + 字数密度 >= 前一日基线 80% + 10 条完整结构”硬校验，直接中止写入并输出清晰配置指引，宁缺毋滥，绝不把敷衍拼凑版推上线！
  *
  * 用法：
- *   node scripts/daily_update.mjs [--force] [--dry-run]
+ *   node scripts/daily_update.mjs [--force] [--dry-run] [--allow-fallback]
  */
 
 import fs from "node:fs";
@@ -29,24 +29,33 @@ const INDEX_PATH = path.join(DATA_DIR, "index.json");
 const ARGS = new Set(process.argv.slice(2));
 const FORCE = ARGS.has("--force") || process.env.FORCE_REFRESH === "true";
 const DRY_RUN = ARGS.has("--dry-run");
-const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || "").trim();
-const GITHUB_TOKEN = (process.env.GITHUB_TOKEN || "").trim();
+const ALLOW_FALLBACK = ARGS.has("--allow-fallback") || process.env.REQUIRE_AI_QUALITY !== "true";
+
+const ENV = {
+  GEMINI_API_KEY: (process.env.GEMINI_API_KEY || "").trim(),
+  DEEPSEEK_API_KEY: (process.env.DEEPSEEK_API_KEY || "").trim(),
+  OPENAI_API_KEY: (process.env.OPENAI_API_KEY || "").trim(),
+  OPENROUTER_API_KEY: (process.env.OPENROUTER_API_KEY || "").trim(),
+  GROQ_API_KEY: (process.env.GROQ_API_KEY || "").trim(),
+  LLM_API_KEY: (process.env.LLM_API_KEY || "").trim(),
+  LLM_BASE_URL: (process.env.LLM_BASE_URL || "").trim(),
+  LLM_MODEL: (process.env.LLM_MODEL || "").trim()
+};
 
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 
-// 高时效全球权威媒体源（已剔除会返回上月旧闻的 FT 免费源）
 const RSS_FEEDS = [
   { outlet: "BBC 中文", url: "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "zh" },
-  { outlet: "纽约时报中文", url: "https://cn.nytimes.com/rss/", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "zh" },
   { outlet: "德国之声 DW 中文", url: "https://rss.dw.com/xml/rss-chi-all", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "zh" },
+  { outlet: "纽约时报中文", url: "https://cn.nytimes.com/rss/", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "zh" },
   { outlet: "CNA 亚洲商业", url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6936", defaultCat: "finance", defaultCatZh: "经济金融", lang: "en" },
   { outlet: "CNA 全球要闻", url: "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "en" },
+  { outlet: "BBC 商业财经", url: "https://feeds.bbci.co.uk/news/business/rss.xml", defaultCat: "finance", defaultCatZh: "经济金融", lang: "en" },
+  { outlet: "BBC 国际", url: "https://feeds.bbci.co.uk/news/world/rss.xml", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "en" },
   { outlet: "CNBC 财经", url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114", defaultCat: "finance", defaultCatZh: "经济金融", lang: "en" },
   { outlet: "CNBC 全球市场", url: "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664", defaultCat: "finance", defaultCatZh: "经济金融", lang: "en" },
-  { outlet: "纽约时报国际", url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "en" },
   { outlet: "半岛电视台", url: "https://www.aljazeera.com/xml/rss/all.xml", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "en" },
-  { outlet: "BBC 国际", url: "https://feeds.bbci.co.uk/news/world/rss.xml", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "en" },
-  { outlet: "BBC 商业财经", url: "https://feeds.bbci.co.uk/news/business/rss.xml", defaultCat: "finance", defaultCatZh: "经济金融", lang: "en" },
+  { outlet: "纽约时报国际", url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml", defaultCat: "geopolitics", defaultCatZh: "地缘政治", lang: "en" },
   { outlet: "Variety 娱乐", url: "https://variety.com/feed/", defaultCat: "entertainment", defaultCatZh: "娱乐文化", lang: "en" },
   { outlet: "Hollywood Reporter", url: "https://www.hollywoodreporter.com/feed/", defaultCat: "entertainment", defaultCatZh: "娱乐文化", lang: "en" }
 ];
@@ -65,8 +74,8 @@ const VERIFIED_HD_ARCHIVE = {
     credit: "AP Photo / Al Jazeera 高清实拍存档"
   },
   energy: {
-    url: "https://www.aljazeera.com/wp-content/uploads/2026/12/getty_6b20243ad3-1797268538.jpg?resize=1600%2C1067",
-    credit: "Getty Images / Al Jazeera 高清实拍存档"
+    url: "https://www.aljazeera.com/wp-content/uploads/2026/12/AP26310617839351-1797460249.jpg?resize=1600%2C1067",
+    credit: "AP Photo / Al Jazeera 高清实拍存档"
   },
   entertainment: {
     url: "https://dam.mediacorp.sg/image/upload/s--dfAftYQ1--/c_crop,h_562,w_1000,x_0,y_47/c_fill,g_auto,h_676,w_1200/fl_relative,g_south_east,l_one-cms:core:watermark:ap_data-1,w_0.1/f_auto,q_auto/v1/one-cms/core/YE_-_Top_1__Films_94233.jpg?itok=d6tUvzqP",
@@ -78,7 +87,7 @@ const STOP_WORDS = new Set([
   "the", "and", "for", "that", "with", "from", "this", "will", "have", "after", "over", "into",
   "more", "says", "said", "amid", "as", "are", "was", "were", "new", "top", "news", "live",
   "updates", "world", "global", "today", "report", "reports", "about", "what", "why", "how",
-  "who", "after", "before", "under", "first", "could", "would", "should", "against", "between",
+  "who", "before", "under", "first", "could", "would", "should", "against", "between",
   "million", "billion", "year", "years", "week", "day", "days", "month", "months", "time"
 ]);
 
@@ -87,9 +96,21 @@ const BANNED_FILLER_PATTERNS = [
   /密集博弈与评估后续应对方案/,
   /核心事实披露：/,
   /同赛道交叉印证/,
+  /正通过产业链格局、外交博弈或政策外溢效应/,
+  /金融市场正结合事件传递的增长、通胀或合规信号/,
+  /事件仍在持续演变，相关方最新表态与数据披露正成为市场关注核心/,
+  /后续关键看相关政策落地、官方进一步表态及资本市场即时定价反馈/,
   /具体请?看下方链接|详见下方链接|点击下方查看/,
   /(?:G20|GDP|AI|PPI|CPI|IPO|LNG)\s*[（(]\s*(?:G20|GDP|AI|PPI|CPI|IPO|LNG)\s*[）)]/i
 ];
+
+function writeStepSummary(markdown) {
+  const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryFile) return;
+  try {
+    fs.appendFileSync(summaryFile, markdown + "\n", "utf8");
+  } catch (_) {}
+}
 
 function getBeijingDateStr() {
   const now = new Date();
@@ -212,7 +233,7 @@ function parseImageDimensions(buf) {
 async function isHdImageReachable(url) {
   if (!url || !url.startsWith("http")) return false;
   if (/\/\/[^/]*rfi\.fr\//i.test(url)) return false;
-  if (/overlay-base64=/i.test(url)) return false; // Skip Guardian social banner overlays
+  if (/overlay-base64=/i.test(url)) return false;
   if (/(logo|favicon|avatar|placeholder|default-image|sprite)/i.test(url)) return false;
   try {
     const ctrl = new AbortController();
@@ -240,20 +261,13 @@ async function fetchFullArticleDetails(articleUrl) {
     const timer = setTimeout(() => ctrl.abort(), 9000);
     const res = await fetch(articleUrl, { headers: { "User-Agent": UA }, signal: ctrl.signal });
     clearTimeout(timer);
-    if (!res.ok) return { ogImage: "", bodyImage: "", paragraphs: [] };
+    if (!res.ok) return { ogImage: "", paragraphs: [] };
     const html = (await res.text()).slice(0, 400000);
 
     const ogMatch =
       html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
       html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
     const ogImage = ogMatch && ogMatch[1] ? upgradeToHdPhotoUrl(ogMatch[1]) : "";
-
-    // For Guardian articles whose og:image has overlay-base64, extract a clean i.guim.co.uk body photo
-    let bodyImage = "";
-    if (/i\.guim\.co\.uk/i.test(html)) {
-      const m = html.match(/https:\/\/i\.guim\.co\.uk\/img\/media\/[^"'\s)]+width=(?:1[0-9]{3}|[7-9]\d{2})[^"'\s)]*/i);
-      if (m && !/overlay-base64/i.test(m[0])) bodyImage = m[0].replace(/&amp;/g, "&");
-    }
 
     const cleanedHtml = html.replace(/<(script|style|nav|footer|header|aside|noscript)[^>]*>[\s\S]*?<\/\1>/gi, " ");
     const pMatches = Array.from(cleanedHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi));
@@ -262,14 +276,14 @@ async function fetchFullArticleDetails(articleUrl) {
     const paragraphs = [];
     for (const m of pMatches) {
       const text = decodeXmlEntities(m[1]);
-      if (text.length < 36 || text.length > 700) continue;
+      if (text.length < 36 || text.length > 750) continue;
       if (junkRe.test(text)) continue;
       if (!paragraphs.includes(text)) paragraphs.push(text);
-      if (paragraphs.length >= 9) break;
+      if (paragraphs.length >= 10) break;
     }
-    return { ogImage, bodyImage, paragraphs };
+    return { ogImage, paragraphs };
   } catch (_) {
-    return { ogImage: "", bodyImage: "", paragraphs: [] };
+    return { ogImage: "", paragraphs: [] };
   }
 }
 
@@ -291,7 +305,7 @@ function polishZhText(text) {
     .replace(/二十国集团/g, "G20")
     .replace(/(?:國內生產總值|国内生产总值)\s*[（(]GDP[）)]/g, "GDP")
     .replace(/國內生產總值|国内生产总值/g, "GDP")
-    .replace(/(G20|GDP|AI|PPI|CPI|IPO|LNG|ECB|BoE|BoJ|USD\/JPY)\s*[（(]\s*\1\s*[）)]/gi, "$1")
+    .replace(/(G20|GDP|AI|PPI|CPI|PCE|IPO|LNG|ECB|BoE|BoJ|USD\/JPY|FTC|MPC|RCE)\s*[（(]\s*\1\s*[）)]/gi, "$1")
     .replace(/「/g, "“")
     .replace(/」/g, "”")
     .replace(/『/g, "‘")
@@ -377,15 +391,9 @@ function filterFreshItems(allItems, maxAgeHours = 48) {
   let droppedStale = 0;
 
   for (const it of allItems) {
-    if (!it.pubMs) {
-      droppedStale += 1;
-      continue;
-    }
+    if (!it.pubMs) { droppedStale += 1; continue; }
     const age = now - it.pubMs;
-    if (age > maxMs || age < -6 * 3600 * 1000) {
-      droppedStale += 1;
-      continue;
-    }
+    if (age > maxMs || age < -6 * 3600 * 1000) { droppedStale += 1; continue; }
     fresh.push({ ...it, ageHours: Math.max(0, age / 3600000) });
   }
 
@@ -394,33 +402,6 @@ function filterFreshItems(allItems, maxAgeHours = 48) {
     return filterFreshItems(allItems, 72);
   }
   return fresh;
-}
-
-function loadRecentArchiveHistory(todayIso) {
-  const prevUrls = new Set();
-  const prevTokenSets = [];
-
-  if (!fs.existsSync(INDEX_PATH)) return { prevUrls, prevTokenSets };
-  try {
-    const manifest = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8"));
-    const recentEditions = (manifest.editions || [])
-      .filter((e) => e.date !== todayIso)
-      .slice(0, 2);
-
-    for (const edMeta of recentEditions) {
-      const fpath = path.join(ROOT_DIR, edMeta.file);
-      if (!fs.existsSync(fpath)) continue;
-      const data = JSON.parse(fs.readFileSync(fpath, "utf8"));
-      for (const ev of data.events || []) {
-        prevTokenSets.push(extractTopicTokens(`${ev.title} ${ev.subtitle || ""}`));
-        for (const src of ev.sources || []) {
-          if (src.url) prevUrls.add(normalizeUrl(src.url));
-        }
-      }
-    }
-    console.log(`[History] Loaded cross-day dedup signatures: ${prevUrls.size} URLs, ${prevTokenSets.length} stories.`);
-  } catch (_) {}
-  return { prevUrls, prevTokenSets };
 }
 
 function normalizeUrl(url = "") {
@@ -436,27 +417,27 @@ function extractTopicTokens(text = "") {
   const tokens = new Set();
   const lower = text.toLowerCase();
 
-  // Canonical cross-language topic aliases so EN & ZH articles on the same event cluster cleanly
   const aliasMap = [
     [/trump|特朗普|川普|川习|习特/g, "e_trump"],
     [/\bxi\b|xi jinping|习近平|川习|习特/g, "e_xi"],
     [/putin|普京/g, "e_putin"],
     [/zelensky|zelenskiy|泽连斯基|泽伦斯基/g, "e_zelensky"],
     [/\bg20\b|二十国集团/g, "e_g20"],
-    [/nvidia|英伟达|黄仁勋/g, "e_nvidia"],
+    [/nvidia|英伟达|黄仁勋|megaspeed|lutnick|卢特尼克/g, "e_nvidia"],
     [/anthropic|claude/g, "e_anthropic"],
     [/openai|chatgpt|gpt-/g, "e_openai"],
+    [/google|alphabet|gemini|谷歌/g, "e_google"],
     [/\bfed\b|federal reserve|美联储/g, "e_fed"],
-    [/\becb\b|european central bank|欧央行|欧洲央行/g, "e_ecb"],
+    [/\becb\b|european central bank|欧央行|欧洲央行|拉加德/g, "e_ecb"],
     [/\bboe\b|bank of england|英国央行/g, "e_boe"],
     [/\bboj\b|bank of japan|日本央行/g, "e_boj"],
     [/ukraine|kyiv|乌克兰|基辅/g, "e_ukraine"],
     [/russia|moscow|俄罗斯|莫斯科/g, "e_russia"],
     [/china|beijing|中国|北京|中美|中日|对华/g, "e_china"],
     [/japan|tokyo|takaichi|日本|高市早苗/g, "e_japan"],
-    [/iran|tehran|hormuz|伊朗|霍尔木兹/g, "e_iran"],
+    [/iran|tehran|hormuz|basra|伊朗|霍尔木兹|巴士拉/g, "e_iran"],
     [/israel|gaza|lebanon|以色列|加沙|黎巴嫩/g, "e_israel"],
-    [/oil|brent|wti|opec|crude|原油|石油|油价/g, "e_oil"],
+    [/oil|brent|wti|opec|crude|tanker|原油|石油|油价|油轮/g, "e_oil"],
     [/gold|黄金|金价/g, "e_gold"],
     [/bitcoin|crypto|coinbase|比特币|加密/g, "e_crypto"],
     [/tariff|trade|关税|贸易/g, "e_tariff"],
@@ -464,12 +445,11 @@ function extractTopicTokens(text = "") {
     [/oscar|academy awards|奥斯卡/g, "e_oscar"],
     [/avengers|marvel|漫威|复仇者/g, "e_marvel"],
     [/dune|沙丘/g, "e_dune"],
-    [/odyssey|奥德赛/g, "e_odyssey"],
-    [/brazil|canada|mexico|巴西|加拿大|墨西哥/g, "e_br_ca_mx"],
+    [/prisoner swap|prisoner exchange|换俘|战俘/g, "e_swap"],
+    [/sanction|制裁/g, "e_sanction"],
+    [/milei|argentina|米莱|阿根廷/g, "e_argentina"],
     [/korea|seoul|韩国|李在明/g, "e_korea"],
-    [/stmicro|aws|amazon|意法半导体|亚马逊/g, "e_aws_stm"],
-    [/cyber|hack|rce|网络攻击|黑客/g, "e_cyber"],
-    [/earthquake|地震/g, "e_quake"]
+    [/cyber|hack|rce|网络攻击|黑客/g, "e_cyber"]
   ];
   for (const [re, tag] of aliasMap) {
     if (re.test(lower)) tokens.add(tag);
@@ -478,12 +458,9 @@ function extractTopicTokens(text = "") {
   for (const w of lower.match(/[a-z][a-z0-9]{3,}/g) || []) {
     if (!STOP_WORDS.has(w)) tokens.add(w);
   }
-
   const zhSeqs = text.match(/[\u4e00-\u9fff]{2,}/g) || [];
   for (const seq of zhSeqs) {
-    for (let i = 0; i < seq.length - 1; i++) {
-      tokens.add(seq.slice(i, i + 2));
-    }
+    for (let i = 0; i < seq.length - 1; i++) tokens.add(seq.slice(i, i + 2));
   }
   return tokens;
 }
@@ -502,8 +479,59 @@ function topicSimilarity(setA, setB) {
   return { jaccard: union > 0 ? inter / union : 0, sharedEntities };
 }
 
+function loadRecentArchiveAndBaseline(todayIso) {
+  const prevUrls = new Set();
+  const prevTokenSets = [];
+  let baseline = {
+    date: "default",
+    avgCause: 150,
+    avgFactsLen: 420,
+    avgPlain: 170,
+    avgMacro: 90,
+    avgFin: 95
+  };
+
+  if (!fs.existsSync(INDEX_PATH)) return { prevUrls, prevTokenSets, baseline };
+  try {
+    const manifest = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8"));
+    const recentEditions = (manifest.editions || []).filter((e) => e.date !== todayIso).slice(0, 2);
+
+    let baselineSet = false;
+    for (const edMeta of recentEditions) {
+      const fpath = path.join(ROOT_DIR, edMeta.file);
+      if (!fs.existsSync(fpath)) continue;
+      const data = JSON.parse(fs.readFileSync(fpath, "utf8"));
+      const evs = data.events || [];
+
+      if (!baselineSet && evs.length >= 10 && ["curated", "gemini", "ai"].includes(data.mode)) {
+        baseline = {
+          date: data.date,
+          avgCause: Math.round(evs.reduce((s, e) => s + (e.cause || "").length, 0) / evs.length),
+          avgFactsLen: Math.round(evs.reduce((s, e) => s + (e.keyFacts || []).join("").length, 0) / evs.length),
+          avgPlain: Math.round(evs.reduce((s, e) => s + (e.plainLanguage || "").length, 0) / evs.length),
+          avgMacro: Math.round(evs.reduce((s, e) => s + (e.impact?.globalMacro || "").length, 0) / evs.length),
+          avgFin: Math.round(evs.reduce((s, e) => s + (e.impact?.economicFinance || "").length, 0) / evs.length)
+        };
+        baselineSet = true;
+      }
+
+      for (const ev of evs) {
+        prevTokenSets.push(extractTopicTokens(`${ev.title} ${ev.subtitle || ""}`));
+        for (const src of ev.sources || []) {
+          if (src.url) prevUrls.add(normalizeUrl(src.url));
+        }
+      }
+    }
+    console.log(
+      `[History] Loaded ${prevUrls.size} URLs & ${prevTokenSets.length} stories. Quality baseline (${baseline.date}): cause=${baseline.avgCause}ch, facts=${baseline.avgFactsLen}ch, plain=${baseline.avgPlain}ch`
+    );
+  } catch (_) {}
+
+  return { prevUrls, prevTokenSets, baseline };
+}
+
 function classifyByText(text) {
-  if (/(box office|film|movie|oscar|netflix|disney|hollywood|music|album|variety|cinema|marvel|dune|avengers|broadway|streaming|actor|singer|票房|电影|影业|好莱坞|娱乐|奥斯卡|剧集|音乐|流媒体|综艺|影院|百老汇|男高音|演出)/.test(text)) {
+  if (/(box office|film|movie|oscar|netflix|disney|hollywood|music|album|variety|cinema|marvel|dune|avengers|broadway|streaming|actor|singer|rotten tomatoes|票房|电影|影业|好莱坞|娱乐|奥斯卡|剧集|音乐|流媒体|综艺|影院|百老汇|男高音|演出)/.test(text)) {
     return { key: "entertainment", label: "娱乐文化" };
   }
   if (/(fed|ecb|boe|boj|interest rate|inflation|gdp|dollar|stock|wall street|treasury|bond|tariff|bank|economy|fiscal|tax|ipo|earnings|recession|central bank|\bppi\b|\bcpi\b|bitcoin|dow jones|s&p 500|nasdaq|美联储|央行|利率|加息|降息|通胀|美元|股市|美股|债券|国债|关税|财政|消费税|经济|银行|财报|金融|并购|股价|社零|固投|道指|标普|纳斯达克)/.test(text)) {
@@ -530,24 +558,24 @@ function scoreItem(item, history) {
   const text = `${item.title} ${item.description}`.toLowerCase();
   let score = item.lang === "zh" ? 80 : 78;
 
-  // Freshness boost (<12h gets +5, <24h gets +3)
+  // Prefer open non-paywall feeds slightly over hard-paywalled NYT stubs
+  if (/nytimes\.com/i.test(item.link)) score -= 3;
   if (item.ageHours <= 12) score += 5;
   else if (item.ageHours <= 24) score += 3;
 
   const keywords = [
     "g20", "fed", "federal reserve", "ecb", "boe", "boj", "central bank", "rate", "war", "iran",
-    "hormuz", "china", "trump", "putin", "ukraine", "kyiv", "israel", "gaza", "tariff",
+    "hormuz", "tanker", "china", "trump", "putin", "ukraine", "kyiv", "israel", "gaza", "tariff",
     "oil", "brent", "ai", "cyber", "earthquake", "dollar", "billion", "trillion", "box office",
-    "nvidia", "openai", "anthropic", "oscar", "ppi", "cpi", "dow", "s&p",
-    "特朗普", "普京", "习近平", "美联储", "央行", "加息", "关税", "伊朗", "霍尔木兹",
-    "以色列", "乌克兰", "基辅", "英伟达", "芯片", "地震", "票房", "原油", "奥斯卡", "通胀"
+    "nvidia", "openai", "anthropic", "google", "oscar", "ppi", "cpi", "dow", "s&p", "sanctions",
+    "特朗普", "普京", "习近平", "美联储", "央行", "加息", "关税", "伊朗", "霍尔木兹", "油轮",
+    "以色列", "乌克兰", "基辅", "英伟达", "芯片", "地震", "票房", "原油", "奥斯卡", "通胀", "制裁"
   ];
   for (const kw of keywords) {
     if (text.includes(kw)) score += 3;
   }
   if (item.imageUrl) score += 3;
 
-  // Cross-day novelty penalty: penalize stories heavily overlapping yesterday's exact topics
   let maxPrevSim = 0;
   for (const prevTokens of history.prevTokenSets) {
     const sim = topicSimilarity(item.tokens, prevTokens);
@@ -570,19 +598,13 @@ function clusterAndSelectCandidates(freshItems, history) {
     seenUrls.add(normUrl);
     const cat = classify(it);
     const tokens = extractTopicTokens(`${it.title} ${it.description}`);
-    const scored = {
-      ...it,
-      categoryKey: cat.key,
-      category: cat.label,
-      tokens
-    };
+    const scored = { ...it, categoryKey: cat.key, category: cat.label, tokens };
     scored.impactScore = scoreItem(scored, history);
     prepared.push(scored);
   }
 
   prepared.sort((a, b) => b.impactScore - a.impactScore);
 
-  // Same-day topic clustering: merge EN & ZH articles on the SAME event into 1 cluster
   const clusters = [];
   for (const item of prepared) {
     let matchedCluster = null;
@@ -598,7 +620,6 @@ function clusterAndSelectCandidates(freshItems, history) {
       if (!matchedCluster.siblings.some((s) => s.outlet === item.outlet)) {
         matchedCluster.siblings.push(item);
       }
-      // Multi-outlet coverage confirms global impact!
       matchedCluster.primary.impactScore = Math.min(99, matchedCluster.primary.impactScore + 2);
     } else {
       clusters.push({ primary: item, siblings: [] });
@@ -608,7 +629,6 @@ function clusterAndSelectCandidates(freshItems, history) {
   clusters.sort((a, b) => b.primary.impactScore - a.primary.impactScore);
   console.log(`[Cluster] Reduced ${prepared.length} fresh items into ${clusters.length} distinct topic clusters.`);
 
-  // Pick top 14 diverse clusters (guaranteeing finance + entertainment) before full-body inspection
   const chosen = [];
   const ensureCat = (key) => {
     const found = clusters.find((c) => c.primary.categoryKey === key && !chosen.includes(c));
@@ -621,47 +641,53 @@ function clusterAndSelectCandidates(freshItems, history) {
   for (const c of chosen) outletCount[c.primary.outlet] = (outletCount[c.primary.outlet] || 0) + 1;
 
   for (const c of clusters) {
-    if (chosen.length >= 14) break;
+    if (chosen.length >= 16) break;
     if (chosen.includes(c)) continue;
     if ((outletCount[c.primary.outlet] || 0) >= 2) continue;
     chosen.push(c);
     outletCount[c.primary.outlet] = (outletCount[c.primary.outlet] || 0) + 1;
   }
   for (const c of clusters) {
-    if (chosen.length >= 14) break;
+    if (chosen.length >= 16) break;
     if (!chosen.includes(c)) chosen.push(c);
   }
   return chosen;
 }
 
 async function enrichClustersAndPickBest10(candidateClusters) {
-  console.log(`[Extract] Fetching full article bodies & verifying HD (>=720px) press photos for ${candidateClusters.length} clusters...`);
+  console.log(`[Extract] Fetching full article bodies (promoting non-paywalled siblings) & verifying HD photos for ${candidateClusters.length} clusters...`);
   await Promise.all(
     candidateClusters.map(async (cl) => {
-      const item = cl.primary;
-      const primaryDetails = await fetchFullArticleDetails(item.link);
-      item.rawParagraphs = [...primaryDetails.paragraphs];
+      const members = [cl.primary, ...cl.siblings.slice(0, 2)];
+      const fetched = await Promise.all(
+        members.map(async (m) => {
+          const det = await fetchFullArticleDetails(m.link);
+          const bodyLen = det.paragraphs.join(" ").length;
+          return { member: m, ogImage: det.ogImage, paragraphs: det.paragraphs, bodyLen };
+        })
+      );
 
-      // Also pull supplementary facts from top 1-2 genuine sibling reports on the SAME story!
-      const siblingSummaries = [];
-      for (const sib of cl.siblings.slice(0, 2)) {
-        const sibDetails = await fetchFullArticleDetails(sib.link);
-        if (sibDetails.paragraphs.length > 0) {
-          siblingSummaries.push(`[${sib.outlet}] ${sib.title}: ${sibDetails.paragraphs.slice(0, 2).join(" ")}`);
-        } else if (sib.description) {
-          siblingSummaries.push(`[${sib.outlet}] ${sib.title}: ${sib.description}`);
+      // Promote the member with the richest extracted full-body paragraphs so paywalled stubs never starve the LLM!
+      fetched.sort((a, b) => b.bodyLen - a.bodyLen);
+      const richest = fetched[0];
+      const item = cl.primary;
+      item.rawParagraphs = richest.paragraphs.length > 0 ? richest.paragraphs : [];
+      item.richestOutlet = richest.member.outlet;
+
+      const siblingContext = [];
+      for (const f of fetched.slice(1)) {
+        if (f.paragraphs.length > 0) {
+          siblingContext.push(`[${f.member.outlet}] ${f.member.title}: ${f.paragraphs.slice(0, 3).join(" ")}`);
+        } else if (f.member.description) {
+          siblingContext.push(`[${f.member.outlet}] ${f.member.title}: ${f.member.description}`);
         }
-        if (!primaryDetails.ogImage && sibDetails.ogImage) primaryDetails.ogImage = sibDetails.ogImage;
       }
-      item.siblingContext = siblingSummaries;
+      item.siblingContext = siblingContext;
       item.siblings = cl.siblings;
 
-      // Validate HD press photo (strictly >= 720px, no overlays, no 403)
       const imgCandidates = [
-        primaryDetails.bodyImage,
-        primaryDetails.ogImage,
-        item.imageUrl,
-        ...cl.siblings.map((s) => s.imageUrl)
+        ...fetched.map((f) => f.ogImage),
+        ...members.map((m) => m.imageUrl)
       ].filter(Boolean);
 
       let chosenImg = "";
@@ -684,14 +710,12 @@ async function enrichClustersAndPickBest10(candidateClusters) {
         item.hasVerifiedPhoto = false;
       }
 
-      // Bonus for rich full-body extraction (penalize empty paywalled stubs!)
-      item.bodyRichness = item.rawParagraphs.join("").length + item.siblingContext.join("").length;
-      if (item.bodyRichness >= 600) item.impactScore = Math.min(99, item.impactScore + 3);
-      else if (item.bodyRichness < 120) item.impactScore = Math.max(50, item.impactScore - 10);
+      item.bodyRichness = item.rawParagraphs.join("").length + siblingContext.join("").length;
+      if (item.bodyRichness >= 800) item.impactScore = Math.min(99, item.impactScore + 4);
+      else if (item.bodyRichness < 200) item.impactScore = Math.max(45, item.impactScore - 14);
     })
   );
 
-  // Pick final Top 10 ensuring finance + entertainment and preferring richest body + real HD photos
   const items = candidateClusters.map((c) => c.primary);
   items.sort((a, b) => b.impactScore - a.impactScore);
 
@@ -711,197 +735,59 @@ async function enrichClustersAndPickBest10(candidateClusters) {
   return final10;
 }
 
-function buildSourcesForItem(item, zhTitle, siblingZhTitles) {
-  const sources = [{ name: item.outlet, title: zhTitle || item.title, url: item.link }];
-  for (let i = 0; i < Math.min(2, (item.siblings || []).length); i++) {
-    const sib = item.siblings[i];
-    sources.push({
-      name: sib.outlet,
-      title: siblingZhTitles[i] || sib.title,
-      url: sib.link
+function detectConfiguredProviders() {
+  const providers = [];
+  if (ENV.GEMINI_API_KEY) {
+    providers.push({ type: "gemini", name: "Gemini (Google AI Studio)", models: ["gemini-2.5-flash", "gemini-2.5-pro"] });
+  }
+  if (ENV.DEEPSEEK_API_KEY) {
+    providers.push({
+      type: "openai-compat",
+      name: "DeepSeek",
+      endpoint: "https://api.deepseek.com/chat/completions",
+      apiKey: ENV.DEEPSEEK_API_KEY,
+      models: ["deepseek-chat"]
     });
   }
-  return sources;
-}
-
-function extractMetricChip(text, fallback) {
-  const m =
-    text.match(/(\$\s?\d+(?:\.\d+)?\s?(?:万亿|亿|百万|B|M|bn|trillion|billion)|[+-]?\d+(?:\.\d+)?%|逾?\s?\d+(?:,\d+)*(?:\.\d+)?\s?(?:亿美元|万亿日元|万人|人|家|款|架|桶|点|基点|bp))/) ||
-    null;
-  return m ? m[1].trim() : fallback;
-}
-
-/**
- * 构建基础结构化中文数据包（作为 LLM 深度写作的完整事实输入，或无任何 API Token 时的干净兜底）
- */
-async function buildStructuredBaseEdition(dateInfo, selected) {
-  console.log("[Base] Translating titles & extracted full paragraphs for structured input...");
-  const enriched = await Promise.all(
-    selected.map(async (item) => {
-      const rawParas = (item.rawParagraphs || []).slice(0, 7);
-      const [zhTitle, zhDesc, ...zhParas] = await Promise.all([
-        translateToZhCN(item.title),
-        translateToZhCN(item.description || ""),
-        ...rawParas.map((p) => translateToZhCN(p))
-      ]);
-      const siblingZhTitles = await Promise.all(
-        (item.siblings || []).slice(0, 2).map((s) => translateToZhCN(s.title))
-      );
-
-      const cleanParas = [];
-      for (const p of [zhDesc, ...zhParas]) {
-        const t = polishZhText(p || "");
-        if (t.length < 22) continue;
-        if (cleanParas.some((ex) => ex.slice(0, 22) === t.slice(0, 22))) continue;
-        cleanParas.push(t);
-      }
-
-      return {
-        ...item,
-        zhTitle: polishZhText(zhTitle || item.title),
-        zhParas: cleanParas,
-        siblingZhTitles: siblingZhTitles.map((t) => polishZhText(t))
-      };
-    })
-  );
-
-  const outlets = [...new Set(enriched.map((s) => s.outlet))];
-  const plainIntros = [
-    "换句大白话讲，这件事的关键在于：",
-    "落到普通人视角看，这件事的核心脉络很直白：",
-    "用接地气的话拆解一下今天这条焦点：",
-    "抛开专业术语，这条新闻最值得普通人留意的点是：",
-    "简单来说，这起变动直接牵动了以下现实问题："
-  ];
-
-  const events = enriched.map((item, idx) => {
-    const paras = item.zhParas;
-    const lead = paras[0] || item.zhTitle;
-    const bodyFacts = paras.slice(1, 5);
-    const keyFacts = [];
-
-    if (bodyFacts.length >= 2) {
-      bodyFacts.slice(0, 4).forEach((p) => keyFacts.push(p));
-    } else {
-      const sents = lead
-        .split(/(?<=[。！？])/)
-        .map((s) => s.trim())
-        .filter((s) => s.length >= 16);
-      if (sents.length >= 2) {
-        sents.slice(0, 3).forEach((s) => keyFacts.push(s));
-      } else {
-        keyFacts.push(lead);
-        if (paras[1]) keyFacts.push(paras[1]);
-        keyFacts.push(`据 ${item.outlet} 于 ${formatPubTimeZh(item.pubDate, dateInfo.iso)} 报道，事件仍在持续演变，相关方最新表态与数据披露正成为市场关注核心。`);
-      }
-    }
-
-    const causeText =
-      paras.length >= 2 ? `${paras[0]} ${paras[1].length < 150 ? paras[1] : ""}`.trim() : lead;
-    const lastPara = paras.length >= 3 ? paras[paras.length - 1] : "";
-    const outcomeText =
-      lastPara && lastPara !== paras[0]
-        ? lastPara
-        : `截至 ${formatPubTimeZh(item.pubDate, dateInfo.iso)}，${item.outlet} 披露的上述动态已成为今日「${item.category}」焦点，后续关键看相关政策落地、官方进一步表态及资本市场即时定价反馈。`;
-
-    const allText = `${item.zhTitle} ${paras.join(" ")}`;
-    const metricChip = extractMetricChip(allText, `${item.outlet} · ${item.category}`);
-    const intro = plainIntros[idx % plainIntros.length];
-
-    return {
-      rank: idx + 1,
-      id: `${dateInfo.iso}-${String(idx + 1).padStart(2, "0")}`,
-      category: item.category,
-      categoryKey: item.categoryKey,
-      impactScore: item.impactScore,
-      title: item.zhTitle,
-      subtitle: lead.length > 92 ? lead.slice(0, 92) + "……" : lead,
-      keyMetric: metricChip,
-      photo: {
-        url: item.imageUrl,
-        fallbackUrl: item.fallbackUrl || item.imageUrl,
-        caption: `${item.zhTitle}（${item.photoCredit}）`,
-        credit: item.photoCredit
-      },
-      cause: causeText,
-      keyFacts,
-      currentOutcome: outcomeText,
-      impact: {
-        globalMacro: `围绕“${item.zhTitle.slice(0, 28)}”的局势演变，正通过产业链格局、外交博弈或政策外溢效应影响全球宏观预期与跨区域资金配置。`,
-        economicFinance: `金融市场正结合事件传递的增长、通胀或合规信号重估相关资产的风险溢价，牵动对应板块股票、债券收益率与汇率走势。`
-      },
-      plainLanguage: `${intro}${lead} ${paras[1] ? paras[1].slice(0, 110) : ""}`.trim(),
-      sources: buildSourcesForItem(item, item.zhTitle, item.siblingZhTitles)
-    };
-  });
-
-  return {
-    date: dateInfo.iso,
-    displayDate: dateInfo.display,
-    editionTitle: "全球宏观 · 每日十大焦点看板",
-    mode: "rss",
-    updatedAt: new Date().toISOString(),
-    editorNote: `本日报深度提取自 ${outlets.join("、")} 等全球主流权威媒体 48 小时内最新正文报道与高清实拍照片，经跨日与同日主题聚类去重后生成中文宏观简报。`,
-    marketPulse: [
-      { label: "自动更新", value: "全中文深读", delta: `${outlets.length} 大媒体 48h 实采`, tone: "positive" },
-      { label: "同步日期", value: dateInfo.iso, delta: "北京时间 08:00", tone: "neutral" },
-      { label: "高清实拍", value: `${events.length} 张验证`, delta: "严控 >=720px", tone: "neutral" }
-    ],
-    events
-  };
-}
-
-const GOLD_STANDARD_EDITORIAL_GUIDE = `你是一位供职于顶级宏观智库（类似高盛宏观研究 + 经济学人 + 财新深度专栏）的资深中文总编。
-你撰写的日报必须严格向以下「深度精编标杆水准」看齐：
-
-【单条深度精编标杆示例】
-{
-  "sourceIndex": 0,
-  "category": "经济金融",
-  "categoryKey": "finance",
-  "impactScore": 97,
-  "title": "美国 11 月核心 PPI 环比飙升 0.4% 翻倍超预期，AI 硬件涨价引爆跨资产抛售：道指重挫 786 点",
-  "subtitle": "汽油大跌 15.6% 掩盖不了服务业与电路板暴涨 31.2% 的上游通胀压力；市场锁定美联储 1 月再加息预期，加密股创一年新低。",
-  "keyMetric": "核心 PPI +0.4% · 道指 -786 点",
-  "cause": "美联储加息 25bp 后，华尔街迫切希望从 11 月 PPI 报告中寻找通胀回落证据。不料最新数据显示，油价回落之下，服务业与 AI 数据中心抢货驱动的上游电子元器件正掀起新一轮涨价潮，瞬间击碎市场侥幸心理。",
-  "keyFacts": [
-    "核心 PPI 翻倍超预期：美国 11 月名义 PPI 环比降 0.1%（主因汽油大跌 15.6%），但核心 PPI 环比大涨 0.4%（为预期 0.2% 的两倍）、同比飙至 4.9%，服务业环比跳涨 0.5%。",
-    "AI 基建推高上游价格：中间需求加工品价格连续两月大涨 0.9%，印刷电路组件与模组暴涨 31.2%；机构测算美联储看重的核心 PCE 已由 3.3% 升至 3.4%。",
-    "股币资产遭遇双杀：道指暴跌 786 点、标普 500 跌 1.30%；比特币下探 4.38 万美元，Circle 跌 6.0%、Coinbase 跌 4.6% 齐创 52 周新低。",
-    "黄金剧烈洗盘：现货黄金先受强美元打压后借避险反弹测试 3,700 美元关口，全市场紧盯今晚美国零售销售数据定调。"
-  ],
-  "currentOutcome": "交易员已将美联储明年 1 月再加息 25bp 视为基准情景，高收益信用利差创周期新高，资金短期延续防御姿态。",
-  "impact": {
-    "globalMacro": "报告揭露了“AI 资本开支型通胀”新现象：即便油价走低，算力基建仍在拉高硬件与服务价格，迫使美联储维持紧缩、延长高利率对实体经济的挤压。",
-    "economicFinance": "高估值成长股、高收益债与加密资产首当其冲承压；若零售销售继续偏强，10 年期美债收益率与美元指数（DXY）将对全球权益估值形成二次贴现杀伤。"
-  },
-  "plainLanguage": "昨晚华尔街摔了个大跟头，道指一口气跌了 786 点，连比特币都被砸到 4.4 万美元附近。罪魁祸首是刚出炉的美国物价数据：虽然油价大跌了 15.6%，但剔除油价后的核心 PPI 涨了 0.4%，比预期翻了一倍，连造 AI 服务器的电路板都暴涨 31.2%。这等于告诉美联储通胀还没压住、1 月还得继续加息，股市和币圈自然吓得赶紧先跑。"
-}
-
-【绝对红线（违反任一条即判不合格）】
-1. 全文使用流畅、专业、信息密度极高的简体中文（仅保留 G20、GDP、DXY、Fed、ECB、BoE、BoJ、PPI、CPI、PCE、FCF、RPO、RCE、AI、OpenAI、Anthropic、Nvidia、AWS、IPO、IMAX、VLCC、LNG、USMCA、KOSPI、bp 等通用专业缩写/品牌名）。
-2. 绝对禁止编造数字、机构名称或引语！必须严格忠实于传入的原文标题与完整正文段落，把原文里真实出现的数字、比例、金额、日期、人物与关键原话写实写透。
-3. 严禁任何敷衍套话与模板句，包括但不限于：“详见下方链接”、“点击下方查看”、“说白了，今天全球紧盯的这件大事核心就是”、“密集博弈与评估后续应对方案”、“核心事实披露：”、“同赛道交叉印证”、“G20（G20）”。
-4. 每条事件的 plainLanguage（说人话版）必须风格生动自然、句式各异（每条换不同开场方式，结合生活类比讲清对普通人钱包/工作/物价/消费的影响），严禁千篇一律套模板！
-5. 严格保留输入里的 sourceIndex，不要更改或遗漏。只输出合法 JSON，不要附带任何 markdown 解释文字。`;
-
-function buildBatchInputPayload(baseEdition, selectedRaw, startIdx, endIdx) {
-  return baseEdition.events.slice(startIdx, endIdx).map((e, offset) => {
-    const idx = startIdx + offset;
-    const raw = selectedRaw[idx] || {};
-    return {
-      sourceIndex: idx,
-      outlet: raw.outlet,
-      pubTimeBJT: formatPubTimeZh(raw.pubDate, baseEdition.date),
-      suggestedCategory: e.category,
-      suggestedCategoryKey: e.categoryKey,
-      rawTitle: raw.title || e.title,
-      zhTitleHint: e.title,
-      rawDescription: raw.description || "",
-      fullArticleParagraphs: (raw.rawParagraphs || []).slice(0, 7),
-      relatedOutletFacts: (raw.siblingContext || []).slice(0, 2)
-    };
-  });
+  if (ENV.OPENAI_API_KEY) {
+    providers.push({
+      type: "openai-compat",
+      name: "OpenAI",
+      endpoint: "https://api.openai.com/v1/chat/completions",
+      apiKey: ENV.OPENAI_API_KEY,
+      models: ["gpt-4.1", "gpt-4o"]
+    });
+  }
+  if (ENV.OPENROUTER_API_KEY) {
+    providers.push({
+      type: "openai-compat",
+      name: "OpenRouter",
+      endpoint: "https://openrouter.ai/api/v1/chat/completions",
+      apiKey: ENV.OPENROUTER_API_KEY,
+      models: ["google/gemini-2.5-flash", "deepseek/deepseek-chat-v3-0324:free", "openai/gpt-4o-mini"]
+    });
+  }
+  if (ENV.GROQ_API_KEY) {
+    providers.push({
+      type: "openai-compat",
+      name: "Groq",
+      endpoint: "https://api.groq.com/openai/v1/chat/completions",
+      apiKey: ENV.GROQ_API_KEY,
+      models: ["llama-3.3-70b-versatile"]
+    });
+  }
+  if (ENV.LLM_API_KEY && ENV.LLM_BASE_URL) {
+    const base = ENV.LLM_BASE_URL.replace(/\/$/, "");
+    const endpoint = base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
+    providers.push({
+      type: "openai-compat",
+      name: "Custom OpenAI-Compatible LLM",
+      endpoint,
+      apiKey: ENV.LLM_API_KEY,
+      models: [ENV.LLM_MODEL || "gpt-4o"]
+    });
+  }
+  return providers;
 }
 
 function parseJsonStrict(rawText) {
@@ -915,10 +801,10 @@ function parseJsonStrict(rawText) {
   return JSON.parse(slice);
 }
 
-async function callGeminiJson(systemPrompt, userPrompt) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+async function callGeminiJson(modelId, systemPrompt, userPrompt) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(ENV.GEMINI_API_KEY)}`;
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 90000);
+  const timer = setTimeout(() => ctrl.abort(), 95000);
   const res = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -930,25 +816,29 @@ async function callGeminiJson(systemPrompt, userPrompt) {
     })
   });
   clearTimeout(timer);
-  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const ct = String(res.headers.get("content-type") || "");
+  if (!res.ok) throw new Error(`Gemini (${modelId}) HTTP ${res.status}: ${(await res.text()).slice(0, 220)}`);
+  if (!ct.includes("application/json")) throw new Error(`Gemini (${modelId}) unexpected Content-Type: ${ct}`);
   const payload = await res.json();
   const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) throw new Error("Gemini returned empty text");
+  if (!rawText) throw new Error(`Gemini (${modelId}) empty text`);
   return parseJsonStrict(rawText);
 }
 
-async function callGitHubModelsJson(modelId, systemPrompt, userPrompt, maxTokens = 4500) {
-  const endpoint = "https://models.github.ai/inference/chat/completions";
+async function callOpenAiCompatJson(provider, modelId, systemPrompt, userPrompt, maxTokens = 5000) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 90000);
-  const res = await fetch(endpoint, {
+  const timer = setTimeout(() => ctrl.abort(), 95000);
+  const headers = {
+    Authorization: `Bearer ${provider.apiKey}`,
+    "Content-Type": "application/json"
+  };
+  if (provider.name === "OpenRouter") {
+    headers["HTTP-Referer"] = "https://mormingchen.github.io/global-macro-daily/";
+    headers["X-Title"] = "Global Macro Daily";
+  }
+  const res = await fetch(provider.endpoint, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "Content-Type": "application/json"
-    },
+    headers,
     signal: ctrl.signal,
     body: JSON.stringify({
       model: modelId,
@@ -962,98 +852,120 @@ async function callGitHubModelsJson(modelId, systemPrompt, userPrompt, maxTokens
     })
   });
   clearTimeout(timer);
-  if (!res.ok) throw new Error(`GitHub Models (${modelId}) HTTP ${res.status}: ${(await res.text()).slice(0, 240)}`);
+  const ct = String(res.headers.get("content-type") || "");
+  if (!res.ok) throw new Error(`${provider.name} (${modelId}) HTTP ${res.status}: ${(await res.text()).slice(0, 220)}`);
+  if (!ct.includes("application/json")) {
+    throw new Error(`${provider.name} (${modelId}) non-JSON Content-Type (${ct}): ${(await res.text()).slice(0, 80)}`);
+  }
   const payload = await res.json();
   const rawText = payload?.choices?.[0]?.message?.content;
-  if (!rawText) throw new Error(`GitHub Models (${modelId}) empty content`);
+  if (!rawText) throw new Error(`${provider.name} (${modelId}) empty content`);
   return parseJsonStrict(rawText);
 }
 
-async function invokeLlmJson(engine, systemPrompt, userPrompt, maxTokens = 4500) {
-  if (engine.type === "gemini") {
-    return await callGeminiJson(systemPrompt, userPrompt);
-  }
-  const models = ["openai/gpt-4.1", "openai/gpt-4o", "deepseek/DeepSeek-V3-0324"];
+async function invokeProviderChain(providers, systemPrompt, userPrompt, maxTokens = 5000) {
   let lastErr;
-  for (const modelId of models) {
-    try {
-      const out = await callGitHubModelsJson(modelId, systemPrompt, userPrompt, maxTokens);
-      engine.resolvedModel = modelId;
-      return out;
-    } catch (err) {
-      console.warn(`[GitHubModels] ${modelId} failed (${err.message}), trying next model...`);
-      lastErr = err;
+  for (const p of providers) {
+    for (const modelId of p.models) {
+      try {
+        const data =
+          p.type === "gemini"
+            ? await callGeminiJson(modelId, systemPrompt, userPrompt)
+            : await callOpenAiCompatJson(p, modelId, systemPrompt, userPrompt, maxTokens);
+        return { data, providerType: p.type, providerName: p.name, modelId };
+      } catch (err) {
+        console.warn(`[AI] ${p.name}/${modelId} failed: ${err.message}`);
+        lastErr = err;
+      }
     }
   }
-  throw lastErr || new Error("All GitHub Models failed");
+  throw lastErr || new Error("No working LLM provider available");
 }
 
-function sanitizeAiEvent(ev, orig, rank, dateIso) {
-  const cleanStr = (v, fallback) => polishZhText(typeof v === "string" && v.trim().length > 0 ? v.trim() : fallback);
-  const keyFacts =
-    Array.isArray(ev.keyFacts) && ev.keyFacts.filter((x) => typeof x === "string" && x.trim().length >= 18).length >= 3
-      ? ev.keyFacts.slice(0, 4).map((x) => polishZhText(x))
-      : orig.keyFacts;
+function buildEditorialSystemPrompt(baseline) {
+  return `你是一位供职于顶级宏观智库（高盛宏观研究 + 经济学人 + 财新深度专栏水准）的资深中文总编。
+你今天撰写的日报质量**必须严格向前一日标杆看齐，甚至更好**（前一日 ${baseline.date} 标杆密度：起因平均 ${baseline.avgCause} 字、重点事实 4 条共约 ${baseline.avgFactsLen} 字、全球宏观分析约 ${baseline.avgMacro} 字、经济金融分析约 ${baseline.avgFin} 字、说人话版约 ${baseline.avgPlain} 字）。
 
-  return {
-    rank,
-    id: `${dateIso}-${String(rank).padStart(2, "0")}`,
-    category: cleanStr(ev.category, orig.category),
-    categoryKey: ["geopolitics", "finance", "tech", "energy", "entertainment"].includes(ev.categoryKey)
-      ? ev.categoryKey
-      : orig.categoryKey,
-    impactScore:
-      typeof ev.impactScore === "number" && ev.impactScore >= 70 && ev.impactScore <= 99
-        ? Math.round(ev.impactScore)
-        : orig.impactScore,
-    title: cleanStr(ev.title, orig.title),
-    subtitle: cleanStr(ev.subtitle, orig.subtitle),
-    keyMetric: cleanStr(ev.keyMetric, orig.keyMetric),
-    photo: {
-      ...orig.photo,
-      caption: cleanStr(ev.photoCaption, `${cleanStr(ev.title, orig.title)}（${orig.photo.credit}）`)
-    },
-    cause: cleanStr(ev.cause, orig.cause),
-    keyFacts,
-    currentOutcome: cleanStr(ev.currentOutcome, orig.currentOutcome),
-    impact: {
-      globalMacro: cleanStr(ev.impact?.globalMacro, orig.impact.globalMacro),
-      economicFinance: cleanStr(ev.impact?.economicFinance, orig.impact.economicFinance)
-    },
-    plainLanguage: cleanStr(ev.plainLanguage, orig.plainLanguage),
-    sources: orig.sources
-  };
+【单条深度精编标杆范例】
+{
+  "sourceIndex": 0,
+  "category": "经济金融",
+  "categoryKey": "finance",
+  "impactScore": 99,
+  "title": "超级央行日欧英戏剧性分道扬镳：欧央行年内三度加息 25bp 至 2.75% 并大幅上调通胀预期，英国央行却 5:4 意外按兵不动",
+  "subtitle": "拉加德直指 3 月以来能源冲击持久化、将 2027 年通胀预期由 2.5% 猛调至 3.1%；英央行 MPC 内部激烈分裂，按兵于 4.0% 但暗示明年 2 月仍可能加息。",
+  "keyMetric": "ECB 加至 2.75% · BoE 5:4 停在 4.0%",
+  "photoCaption": "2026年12月17日，欧洲央行与英国央行在超级央行日作出截然不同的利率抉择。",
+  "cause": "受能源危机外溢及服务业价格二次抬头影响，欧元区 10 月通胀曾反弹至 4%，英国服务业通胀亦居高不下。在美联储率先加息至 4.00%–4.25% 后，市场普遍押注欧英央行将同步加息 25bp，不料两大央行在增长失速与通胀反弹的夹缝中给出截然不同的政策抉择。",
+  "keyFacts": [
+    "欧洲央行年内第三次强硬加息：欧央行管委会决定将三大关键利率全面上调 25bp，核心存款机制利率升至 2.75%，主要再融资利率升至 2.90%，浮动房贷与企业融资成本立刻抬升。",
+    "2027 通胀预期大幅上修：拉加德警示 3 月以来的能源冲击已显露出持久性，将 2027 年欧元区整体通胀预测由 2.5% 大幅上调至 3.1%，强化市场对明年继续加息的鹰派押注。",
+    "英国央行 5:4 爆冷按兵不动：英央行货币政策委员会（MPC）以极其微弱的 5 比 4 投票将利率维持在 4.0% 不变，但明示若通胀黏性持续，仍可能在明年 2 月 4 日会议上加息。",
+    "汇市剧烈重估：策略师直言英央行按兵构成真正意外，英镑兑欧元短线承压跳水，全球市场随即将焦点转向明日日本央行议息。"
+  ],
+  "currentOutcome": "欧英央行的罕见分化打破了 G7 一致同步加息的线性定价：欧元区短端主权债收益率全线走高，伦敦债市与房贷市场则获短暂喘息。",
+  "impact": {
+    "globalMacro": "欧英分化精准折射发达经济体深层滞胀两难：欧央行选择不惜牺牲制造业增速死守通胀信誉，而英国在更脆弱的财政与房贷结构下已开始投鼠忌器。",
+    "economicFinance": "欧元兑英镑利差逻辑重塑，欧央行将 2027 通胀锚调升至 3.1% 意味着全球无风险利率高位更久周期被拉长，持续压制长久期债与黄金估值。"
+  },
+  "plainLanguage": "今天欧洲两大央行同天发榜，结果上演大反转：一边是欧洲央行咬着牙年内第三次加息到 2.75%，还把明年通胀预期调高到 3.1%；另一边大家以为稳加息的英国央行，居然以 5 比 4 惊险踩了刹车维持 4.0% 不动。说白了，这俩难兄难弟都在两头犯难——加息怕压垮经济和房贷，不加又怕物价失控，压力全甩给了明天的日本央行。"
 }
 
-/**
- * 分批深度精编 10 条新闻（5 + 5 + 总编导语与核心市场脉搏），确保每一条内容饱满不截断
- */
-async function generateAiDeepEdition(engine, dateInfo, baseEdition, selectedRaw) {
+【不可逾越的红线】
+1. 全部内容使用流畅、专业、信息密度高的简体中文（仅保留 G20、GDP、DXY、Fed、ECB、BoE、BoJ、MPC、FTC、PPI、CPI、PCE、FCF、RPO、RCE、AI、OpenAI、Anthropic、Nvidia、AWS、IPO、IMAX、VLCC、LNG、USMCA、KOSPI、bp 等专有缩写/品牌）。
+2. 绝对禁止编造原文中没有的数字或人名！必须把传入的完整正文段落里的真实数字、金额、比例、表态与时间线挖深写透。
+3. 严禁任何敷衍套话与模板句（如“详见下方链接”、“事件仍在持续演变”、“正通过产业链格局、外交博弈或政策外溢效应”、“说白了，今天全球紧盯的这件大事核心就是”等）。
+4. 每条事件的 plainLanguage（说人话版）必须风格鲜活、每条采用不同开场方式，结合生活类比说清对普通人钱包/物价/工作/消费的真实影响。
+5. 严格保留输入 sourceIndex，只返回合法 JSON。`;
+}
+
+async function generateAiDeepEdition(providers, dateInfo, selectedRaw, baseline) {
+  const systemPrompt = buildEditorialSystemPrompt(baseline);
+
+  // Translate source titles once so sources array stays clean Chinese
+  const translatedMeta = await Promise.all(
+    selectedRaw.map(async (item) => {
+      const zhTitle = polishZhText(await translateToZhCN(item.title));
+      const sibTitles = await Promise.all((item.siblings || []).slice(0, 2).map((s) => translateToZhCN(s.title)));
+      const sources = [{ name: item.outlet, title: zhTitle || item.title, url: item.link }];
+      (item.siblings || []).slice(0, 2).forEach((s, i) => {
+        sources.push({ name: s.outlet, title: polishZhText(sibTitles[i] || s.title), url: s.link });
+      });
+      return { zhTitle, sources };
+    })
+  );
+
   const batches = [
     [0, 5],
-    [5, Math.min(10, baseEdition.events.length)]
+    [5, Math.min(10, selectedRaw.length)]
   ];
 
   const synthesizedEvents = [];
+  let usedProvider = null;
+
   for (let b = 0; b < batches.length; b++) {
     const [startIdx, endIdx] = batches[b];
     if (startIdx >= endIdx) continue;
-    const payload = buildBatchInputPayload(baseEdition, selectedRaw, startIdx, endIdx);
-    console.log(`[AI:${engine.type}] Synthesizing batch ${b + 1}/2 (stories #${startIdx + 1}-#${endIdx})...`);
+    const payload = selectedRaw.slice(startIdx, endIdx).map((raw, offset) => {
+      const idx = startIdx + offset;
+      return {
+        sourceIndex: idx,
+        outlet: raw.outlet,
+        bodySourceOutlet: raw.richestOutlet || raw.outlet,
+        pubTimeBJT: formatPubTimeZh(raw.pubDate, dateInfo.iso),
+        suggestedCategory: raw.category,
+        suggestedCategoryKey: raw.categoryKey,
+        rawTitle: raw.title,
+        zhTitleHint: translatedMeta[idx].zhTitle,
+        rawDescription: raw.description || "",
+        fullArticleParagraphs: (raw.rawParagraphs || []).slice(0, 8),
+        relatedOutletFacts: (raw.siblingContext || []).slice(0, 2)
+      };
+    });
 
+    console.log(`[AI] Synthesizing batch ${b + 1}/2 (stories #${startIdx + 1}-#${endIdx})...`);
     const userPrompt = `今天是 ${dateInfo.display}。
-请根据以下 ${payload.length} 篇全球权威媒体最新原始新闻（含抽取的完整正文段落与同事件多源事实），逐条撰写达到「12.14 / 12.15 / 12.16 深度精编版」水准的中文深度宏观分析。
-要求每条均包含：
-- title（主标题，含核心冲突/数据，25–52 字）
-- subtitle（副标题，提炼关键看点，35–75 字）
-- keyMetric（10–22 字具体数据标签，如“核心 PPI +0.4% · 道指 -786 点”）
-- photoCaption（结合新闻事实与时间地点的一句专业新闻图注）
-- cause（130–220 字扎实起因与背景脉络）
-- keyFacts（数组，严格 3–4 条，每条 70–140 字，用“小标题：具体事实+数据”写法）
-- currentOutcome（70–130 字最新进展与市场/外交即时反应）
-- impact.globalMacro（90–140 字全球宏观与地缘格局影响）
-- impact.economicFinance（90–140 字经济金融资产定价影响）
-- plainLanguage（120–190 字给普通人看的生动「说人话版」，每条换不同开场方式，严禁套用固定句式）
+请根据以下 ${payload.length} 篇全球权威媒体 48 小时内真实新闻与完整正文段落，逐条撰写达到前一日标杆（起因 150–210 字、keyFacts 严格 4 条共 420–560 字、currentOutcome 80–130 字、impact.globalMacro 95–145 字、impact.economicFinance 95–145 字、plainLanguage 160–230 字）的高密度中文深度精编分析：
 
 原始素材：
 ${JSON.stringify(payload)}
@@ -1079,30 +991,59 @@ ${JSON.stringify(payload)}
   ]
 }`;
 
-    const parsed = await invokeLlmJson(engine, GOLD_STANDARD_EDITORIAL_GUIDE, userPrompt, 4800);
-    if (!Array.isArray(parsed.events) || parsed.events.length === 0) {
-      throw new Error(`Batch ${b + 1} returned no events`);
+    const res = await invokeProviderChain(providers, systemPrompt, userPrompt, 5400);
+    usedProvider = res;
+    if (!Array.isArray(res.data?.events) || res.data.events.length === 0) {
+      throw new Error(`Batch ${b + 1} returned empty events array`);
     }
+
     for (let i = 0; i < payload.length; i++) {
-      const targetSourceIdx = startIdx + i;
-      const ev =
-        parsed.events.find((x) => Number(x.sourceIndex) === targetSourceIdx) ||
-        parsed.events[i] ||
-        {};
-      const orig = baseEdition.events[targetSourceIdx];
-      synthesizedEvents.push(sanitizeAiEvent(ev, orig, targetSourceIdx + 1, dateInfo.iso));
+      const targetIdx = startIdx + i;
+      const raw = selectedRaw[targetIdx];
+      const meta = translatedMeta[targetIdx];
+      const ev = res.data.events.find((x) => Number(x.sourceIndex) === targetIdx) || res.data.events[i] || {};
+      const cleanStr = (v, fb = "") => polishZhText(typeof v === "string" && v.trim() ? v.trim() : fb);
+
+      synthesizedEvents.push({
+        rank: targetIdx + 1,
+        id: `${dateInfo.iso}-${String(targetIdx + 1).padStart(2, "0")}`,
+        category: cleanStr(ev.category, raw.category),
+        categoryKey: ["geopolitics", "finance", "tech", "energy", "entertainment"].includes(ev.categoryKey)
+          ? ev.categoryKey
+          : raw.categoryKey,
+        impactScore:
+          typeof ev.impactScore === "number" && ev.impactScore >= 70 && ev.impactScore <= 99
+            ? Math.round(ev.impactScore)
+            : raw.impactScore,
+        title: cleanStr(ev.title, meta.zhTitle),
+        subtitle: cleanStr(ev.subtitle, ""),
+        keyMetric: cleanStr(ev.keyMetric, `${raw.outlet} · ${raw.category}`),
+        photo: {
+          url: raw.imageUrl,
+          fallbackUrl: raw.fallbackUrl || raw.imageUrl,
+          caption: cleanStr(ev.photoCaption, `${cleanStr(ev.title, meta.zhTitle)}（${raw.photoCredit}）`),
+          credit: raw.photoCredit
+        },
+        cause: cleanStr(ev.cause, ""),
+        keyFacts: Array.isArray(ev.keyFacts) ? ev.keyFacts.slice(0, 4).map((x) => polishZhText(String(x || ""))) : [],
+        currentOutcome: cleanStr(ev.currentOutcome, ""),
+        impact: {
+          globalMacro: cleanStr(ev.impact?.globalMacro, ""),
+          economicFinance: cleanStr(ev.impact?.economicFinance, "")
+        },
+        plainLanguage: cleanStr(ev.plainLanguage, ""),
+        sources: meta.sources
+      });
     }
   }
 
-  // Sort final 10 by impactScore descending and re-rank TOP 01..10
   synthesizedEvents.sort((a, b) => b.impactScore - a.impactScore);
   synthesizedEvents.forEach((ev, idx) => {
     ev.rank = idx + 1;
     ev.id = `${dateInfo.iso}-${String(idx + 1).padStart(2, "0")}`;
   });
 
-  // Final quick pass: synthesize crisp editorNote + 5 data-driven marketPulse chips from all 10 stories
-  console.log(`[AI:${engine.type}] Synthesizing executive editorNote & 5 marketPulse metrics...`);
+  console.log("[AI] Synthesizing executive editorNote & 5 marketPulse metrics...");
   const summaryInput = synthesizedEvents.map((e) => ({
     rank: e.rank,
     category: e.category,
@@ -1110,12 +1051,9 @@ ${JSON.stringify(payload)}
     keyMetric: e.keyMetric,
     subtitle: e.subtitle
   }));
-  let editorNote = baseEdition.editorNote;
-  let marketPulse = baseEdition.marketPulse;
-  try {
-    const metaPrompt = `今天是 ${dateInfo.display}。请基于以下今日 TOP 10 深度精编焦点，撰写：
-1. editorNote：一段 220–320 字的高密度总编导语，串联今日地缘政治、经济金融、科技 AI、能源与娱乐文化主线（含具体数字与事件名称，绝不说废话）。
-2. marketPulse：严格 5 个核心市场/宏观指标卡片（每张含 label、value、delta、tone[positive|warn|danger|neutral]），全部提取自以下 10 条真实报道的核心数字或状态。
+  const metaPrompt = `今天是 ${dateInfo.display}。请基于以下今日 TOP 10 深度精编焦点，撰写：
+1. editorNote：一段 240–340 字的高密度总编导语，串联今日地缘政治、经济金融、科技 AI、能源与娱乐文化主线（含具体数字与关键事件，绝不写套话）。
+2. marketPulse：严格 5 张核心市场/宏观指标卡片（每张含 label、value、delta、tone[positive|warn|danger|neutral]），全部提取自以下 10 条真实报道的核心数据。
 
 今日 TOP 10：
 ${JSON.stringify(summaryInput)}
@@ -1123,32 +1061,26 @@ ${JSON.stringify(summaryInput)}
 严格返回 JSON：
 {
   "editorNote": "...",
-  "marketPulse": [
-    {"label": "...", "value": "...", "delta": "...", "tone": "danger|warn|positive|neutral"}
-  ]
+  "marketPulse": [{"label":"...","value":"...","delta":"...","tone":"danger|warn|positive|neutral"}]
 }`;
-    const metaOut = await invokeLlmJson(engine, GOLD_STANDARD_EDITORIAL_GUIDE, metaPrompt, 1400);
-    if (typeof metaOut.editorNote === "string" && metaOut.editorNote.trim().length >= 80) {
-      editorNote = polishZhText(metaOut.editorNote);
-    }
-    if (Array.isArray(metaOut.marketPulse) && metaOut.marketPulse.length >= 3) {
-      marketPulse = metaOut.marketPulse.slice(0, 5).map((m) => ({
+
+  const metaRes = await invokeProviderChain(providers, systemPrompt, metaPrompt, 1600);
+  const editorNote = polishZhText(metaRes.data?.editorNote || "");
+  const marketPulse = Array.isArray(metaRes.data?.marketPulse)
+    ? metaRes.data.marketPulse.slice(0, 5).map((m) => ({
         label: polishZhText(String(m.label || "")),
         value: polishZhText(String(m.value || "")),
         delta: polishZhText(String(m.delta || "")),
         tone: ["positive", "warn", "danger", "neutral"].includes(m.tone) ? m.tone : "neutral"
-      }));
-    }
-  } catch (err) {
-    console.warn(`[AI:${engine.type}] Overview pass fallback (${err.message})`);
-  }
+      }))
+    : [];
 
   return {
     date: dateInfo.iso,
     displayDate: dateInfo.display,
     editionTitle: "全球宏观 · 每日十大焦点看板",
-    mode: engine.type === "gemini" ? "gemini" : "github-models",
-    modelUsed: engine.resolvedModel || (engine.type === "gemini" ? "gemini-2.5-flash" : "github-models"),
+    mode: usedProvider?.providerType === "gemini" ? "gemini" : "ai",
+    modelUsed: `${usedProvider?.providerName || "AI"}/${usedProvider?.modelId || "unknown"}`,
     updatedAt: new Date().toISOString(),
     editorNote,
     marketPulse,
@@ -1156,48 +1088,60 @@ ${JSON.stringify(summaryInput)}
   };
 }
 
-function auditEditionQuality(edition) {
-  const issues = [];
+function auditEditionAgainstBaseline(edition, baseline) {
+  const errors = [];
   const events = edition.events || [];
-  if (events.length < 10) issues.push(`Only ${events.length} events (expected 10)`);
-
-  const hasFinance = events.some((e) => e.categoryKey === "finance");
-  const hasEntertainment = events.some((e) => e.categoryKey === "entertainment");
-  if (!hasFinance) issues.push("Missing finance event");
-  if (!hasEntertainment) issues.push("Missing entertainment event");
+  if (events.length < 10) errors.push(`Only ${events.length} events (expected 10)`);
+  if (!events.some((e) => e.categoryKey === "finance")) errors.push("Missing finance event");
+  if (!events.some((e) => e.categoryKey === "entertainment")) errors.push("Missing entertainment event");
 
   const titles = new Set();
   for (const ev of events) {
-    const normT = (ev.title || "").slice(0, 18);
-    if (titles.has(normT)) issues.push(`Duplicate title near rank ${ev.rank}: ${ev.title}`);
+    const normT = (ev.title || "").slice(0, 16);
+    if (titles.has(normT)) errors.push(`Duplicate title near rank ${ev.rank}: ${ev.title}`);
     titles.add(normT);
 
     const blob = `${ev.title} ${ev.subtitle} ${ev.cause} ${(ev.keyFacts || []).join(" ")} ${ev.currentOutcome} ${ev.impact?.globalMacro || ""} ${ev.impact?.economicFinance || ""} ${ev.plainLanguage}`;
     for (const re of BANNED_FILLER_PATTERNS) {
-      if (re.test(blob)) {
-        issues.push(`Rank ${ev.rank} matched banned filler pattern ${re}`);
-      }
+      if (re.test(blob)) errors.push(`Rank ${ev.rank} matched banned filler pattern ${re}`);
     }
-    if ((ev.cause || "").length < 60) issues.push(`Rank ${ev.rank} cause too short (${(ev.cause || "").length} chars)`);
-    if (!Array.isArray(ev.keyFacts) || ev.keyFacts.length < 3) issues.push(`Rank ${ev.rank} has <3 keyFacts`);
-    if ((ev.plainLanguage || "").length < 55) issues.push(`Rank ${ev.rank} plainLanguage too short`);
-    if (/overlay-base64=|rfi\.fr/i.test(ev.photo?.url || "")) issues.push(`Rank ${ev.rank} has forbidden photo URL`);
+    if ((ev.cause || "").length < 90) errors.push(`Rank ${ev.rank} cause too short (${(ev.cause || "").length}ch < 90)`);
+    if (!Array.isArray(ev.keyFacts) || ev.keyFacts.length < 3) errors.push(`Rank ${ev.rank} has <3 keyFacts`);
+    if ((ev.impact?.globalMacro || "").length < 60) errors.push(`Rank ${ev.rank} globalMacro too short`);
+    if ((ev.impact?.economicFinance || "").length < 60) errors.push(`Rank ${ev.rank} economicFinance too short`);
+    if ((ev.plainLanguage || "").length < 90) errors.push(`Rank ${ev.rank} plainLanguage too short`);
+    if (/overlay-base64=|rfi\.fr/i.test(ev.photo?.url || "")) errors.push(`Rank ${ev.rank} has forbidden photo URL`);
   }
 
-  console.log(`[Audit] mode=${edition.mode} | events=${events.length} | issues=${issues.length}`);
-  for (const iss of issues) console.warn(`  [AuditWarn] ${iss}`);
-  return issues;
+  const avgCause = Math.round(events.reduce((s, e) => s + (e.cause || "").length, 0) / Math.max(1, events.length));
+  const avgFactsLen = Math.round(
+    events.reduce((s, e) => s + (e.keyFacts || []).join("").length, 0) / Math.max(1, events.length)
+  );
+  const avgPlain = Math.round(events.reduce((s, e) => s + (e.plainLanguage || "").length, 0) / Math.max(1, events.length));
+
+  // Enforce >= 70% of previous day's editorial depth floor so quality never collapses
+  const minAvgCause = Math.max(110, Math.round(baseline.avgCause * 0.7));
+  const minAvgFacts = Math.max(260, Math.round(baseline.avgFactsLen * 0.65));
+  const minAvgPlain = Math.max(120, Math.round(baseline.avgPlain * 0.65));
+
+  if (avgCause < minAvgCause) errors.push(`Average cause (${avgCause}ch) fell below quality floor (${minAvgCause}ch)`);
+  if (avgFactsLen < minAvgFacts) errors.push(`Average keyFacts (${avgFactsLen}ch) fell below quality floor (${minAvgFacts}ch)`);
+  if (avgPlain < minAvgPlain) errors.push(`Average plainLanguage (${avgPlain}ch) fell below quality floor (${minAvgPlain}ch)`);
+
+  console.log(
+    `[Audit] mode=${edition.mode} | avgCause=${avgCause}ch (floor ${minAvgCause}) | avgFacts=${avgFactsLen}ch (floor ${minAvgFacts}) | avgPlain=${avgPlain}ch (floor ${minAvgPlain}) | errors=${errors.length}`
+  );
+  for (const e of errors) console.warn(`  [AuditFail] ${e}`);
+  return errors;
 }
 
 function updateManifest(dateInfo, edition) {
   let manifest = { latest: dateInfo.iso, updatedAt: edition.updatedAt, editions: [] };
   if (fs.existsSync(INDEX_PATH)) {
-    try {
-      manifest = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8"));
-    } catch (_) {}
+    try { manifest = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8")); } catch (_) {}
   }
   const modeTag =
-    edition.mode === "gemini" || edition.mode === "github-models"
+    edition.mode === "gemini" || edition.mode === "ai"
       ? "AI 中文深度版"
       : edition.mode === "curated"
       ? "深度精编"
@@ -1228,77 +1172,76 @@ async function main() {
   const dateInfo = getBeijingDateStr();
   const targetFile = path.join(DATA_DIR, `${dateInfo.iso}.json`);
 
-  // Protect curated / existing AI deep edition unless --force is explicitly passed
   if (!FORCE && fs.existsSync(targetFile)) {
     try {
       const existing = JSON.parse(fs.readFileSync(targetFile, "utf8"));
-      if (existing.mode === "curated" || existing.mode === "gemini" || existing.mode === "github-models") {
+      if (["curated", "gemini", "ai"].includes(existing.mode)) {
         console.log(`[Skip] ${dateInfo.iso} already has deep edition (mode=${existing.mode}). Use --force to overwrite.`);
         return;
       }
     } catch (_) {}
   }
 
+  const providers = detectConfiguredProviders();
+  if (providers.length === 0 && !ALLOW_FALLBACK && !DRY_RUN) {
+    const msg = [
+      "## ⛔ 质量门禁拦截：未检测到可用的 AI 深度写作密钥",
+      "",
+      "- **原因**：GitHub Models 已于 `2026-07-30` 全面下线（调用返回纯文本 `OK`）。为严格守住「每日内容必须向前一天深度精编版看齐、绝不发布敷衍模板」的质量底线，流水线已拒绝降级生成低质 RSS 拼凑版。",
+      "- **1 分钟修复方法**：前往仓库 `Settings → Secrets and variables → Actions → New repository secret`，配置以下**任意一个**密钥即可永久恢复每日北京时间 08:00 自动生成高质量深度中文日报：",
+      "  1. `GEMINI_API_KEY`（推荐，Google AI Studio 免费额度即可覆盖每日 10 条深度撰写）",
+      "  2. `DEEPSEEK_API_KEY`（中文宏观写作极佳，单日成本极低）",
+      "  3. `OPENAI_API_KEY` / `OPENROUTER_API_KEY` / `GROQ_API_KEY`",
+      "  4. 自定义兼容接口：`LLM_API_KEY` + `LLM_BASE_URL` + `LLM_MODEL`（支持通义千问/硅基流动/智谱/Kimi 等）"
+    ].join("\n");
+    console.error(msg);
+    writeStepSummary(msg);
+    process.exit(1);
+  }
+
   console.log(`[Start] Fetching fresh global feeds for ${dateInfo.iso} (BJT)...`);
   const results = await Promise.all(RSS_FEEDS.map(fetchRssFeed));
   const allItems = results.flat();
-  if (allItems.length === 0) {
-    throw new Error("All RSS feeds failed to respond.");
-  }
+  if (allItems.length === 0) throw new Error("All RSS feeds failed to respond.");
 
   const freshItems = filterFreshItems(allItems, 48);
-  const history = loadRecentArchiveHistory(dateInfo.iso);
+  const history = loadRecentArchiveAndBaseline(dateInfo.iso);
   const candidateClusters = clusterAndSelectCandidates(freshItems, history);
   const selected10 = await enrichClustersAndPickBest10(candidateClusters);
 
-  let edition = await buildStructuredBaseEdition(dateInfo, selected10);
-
-  // Zero-config AI synthesis priority: (1) GEMINI_API_KEY -> (2) Built-in GITHUB_TOKEN via GitHub Models
-  if (GEMINI_API_KEY) {
-    console.log("[AI] GEMINI_API_KEY detected -> generating gold-standard Chinese deep edition via Gemini...");
-    try {
-      edition = await generateAiDeepEdition({ type: "gemini" }, dateInfo, edition, selected10);
-      console.log("[AI] Gemini deep synthesis succeeded.");
-    } catch (err) {
-      console.warn(`[AI] Gemini failed (${err.message}).`);
-      if (GITHUB_TOKEN) {
-        console.log("[AI] Falling back to built-in GitHub Models via GITHUB_TOKEN...");
-        try {
-          edition = await generateAiDeepEdition({ type: "github-models" }, dateInfo, edition, selected10);
-          console.log(`[AI] GitHub Models deep synthesis succeeded (${edition.modelUsed}).`);
-        } catch (ghErr) {
-          console.warn(`[AI] GitHub Models fallback failed (${ghErr.message}); keeping clean full-body Chinese edition.`);
-        }
-      }
+  if (providers.length === 0) {
+    console.log(`[DryRun/NoKey] Selected 10 rich full-body clusters (average extracted chars=${Math.round(selected10.reduce((s, x) => s + x.bodyRichness, 0) / 10)}):`);
+    selected10.forEach((it, i) => {
+      console.log(
+        `  #${String(i + 1).padStart(2, "0")} [${it.category}] (${it.outlet}, body=${it.bodyRichness}ch via ${it.richestOutlet}, sibs=${it.siblings.length}) ${it.title}`
+      );
+    });
+    if (!DRY_RUN) {
+      throw new Error("Refusing to write non-AI edition without a configured LLM key.");
     }
-  } else if (GITHUB_TOKEN) {
-    console.log("[AI] Built-in GITHUB_TOKEN detected -> generating gold-standard Chinese deep edition via GitHub Models (zero extra API key required)...");
-    try {
-      edition = await generateAiDeepEdition({ type: "github-models" }, dateInfo, edition, selected10);
-      console.log(`[AI] GitHub Models deep synthesis succeeded (${edition.modelUsed}).`);
-    } catch (err) {
-      console.warn(`[AI] GitHub Models failed (${err.message}); keeping clean full-body Chinese edition.`);
-    }
-  } else {
-    console.log("[Mode] Neither GEMINI_API_KEY nor GITHUB_TOKEN set — using clean full-body extracted Chinese edition.");
+    return;
   }
 
-  auditEditionQuality(edition);
+  console.log(`[AI] Detected providers: ${providers.map((p) => p.name).join(" -> ")}`);
+  const edition = await generateAiDeepEdition(providers, dateInfo, selected10, history.baseline);
+  const auditErrors = auditEditionAgainstBaseline(edition, history.baseline);
+
+  if (auditErrors.length > 0 && !ALLOW_FALLBACK && !DRY_RUN) {
+    const msg = `## ⛔ 质量门禁拦截：AI 生成结果未达前一日标杆\n\n${auditErrors.map((e) => `- ${e}`).join("\n")}`;
+    console.error(msg);
+    writeStepSummary(msg);
+    process.exit(1);
+  }
 
   if (DRY_RUN) {
-    console.log(`[DryRun] Prepared ${edition.events.length} events (mode=${edition.mode}):`);
-    for (const ev of edition.events) {
-      console.log(
-        `  TOP ${String(ev.rank).padStart(2, "0")} [${ev.category}] ${ev.title} | cause=${ev.cause.length}ch | facts=${ev.keyFacts.length} | srcs=${ev.sources.length} | img=${ev.photo.url.slice(0, 60)}`
-      );
-    }
+    console.log(`[DryRun] Prepared ${edition.events.length} AI events (mode=${edition.mode}, model=${edition.modelUsed}).`);
     return;
   }
 
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.writeFileSync(targetFile, JSON.stringify(edition, null, 2) + "\n", "utf8");
   updateManifest(dateInfo, edition);
-  console.log(`[Done] Saved ${targetFile} (mode=${edition.mode}) and updated data/index.json.`);
+  console.log(`[Done] Saved ${targetFile} (mode=${edition.mode}, model=${edition.modelUsed}) and updated data/index.json.`);
 }
 
 main().catch((err) => {
