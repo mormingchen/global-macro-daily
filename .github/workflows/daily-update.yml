@@ -2,8 +2,9 @@ name: Daily Macro Update & Deploy Pages
 
 on:
   schedule:
-    # 每天 UTC 00:00 = 北京时间 08:00 自动抓取更新并部署 GitHub Pages
-    - cron: '0 0 * * *'
+    # 周一至周五 UTC 00:00 (北京时间 08:00) 生成当日十大焦点；
+    # 周六 UTC 00:00 (北京时间 08:00) 生成「周六+周日合并周末汇总」（周日不再拆出重复标签页）
+    - cron: '0 0 * * 1-6'
   workflow_dispatch:
     inputs:
       force_refresh:

@@ -120,10 +120,37 @@ function getBeijingDateStr() {
   const d = String(bjt.getUTCDate()).padStart(2, "0");
   const hh = String(bjt.getUTCHours()).padStart(2, "0");
   const mi = String(bjt.getUTCMinutes()).padStart(2, "0");
+  const dow = bjt.getUTCDay();
   const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+  // 周六与周日自动合并为同一份「周末汇总」（YYYY-MM-DD~DD，文件名 YYYY-MM-DD-weekend.json）
+  if (dow === 6 || dow === 0) {
+    const sat = new Date(bjt.getTime() - (dow === 0 ? 86400000 : 0));
+    const sun = new Date(sat.getTime() + 86400000);
+    const sy = sat.getUTCFullYear();
+    const sm = String(sat.getUTCMonth() + 1).padStart(2, "0");
+    const sd = String(sat.getUTCDate()).padStart(2, "0");
+    const em = String(sun.getUTCMonth() + 1).padStart(2, "0");
+    const ed = String(sun.getUTCDate()).padStart(2, "0");
+    const iso = sm === em ? `${sy}-${sm}-${sd}~${ed}` : `${sy}-${sm}-${sd}~${em}-${ed}`;
+    const display =
+      sm === em
+        ? `${sy}年${sm}月${sd}日–${ed}日 · 周末汇总`
+        : `${sy}年${sm}月${sd}日–${em}月${ed}日 · 周末汇总`;
+    return {
+      iso,
+      fileName: `${sy}-${sm}-${sd}-weekend.json`,
+      isWeekend: true,
+      display,
+      timeStr: `${hh}:${mi}`
+    };
+  }
+
   return {
     iso: `${y}-${m}-${d}`,
-    display: `${y}年${m}月${d}日 · ${weekdays[bjt.getUTCDay()]}`,
+    fileName: `${y}-${m}-${d}.json`,
+    isWeekend: false,
+    display: `${y}年${m}月${d}日 · ${weekdays[dow]}`,
     timeStr: `${hh}:${mi}`
   };
 }
@@ -1146,12 +1173,14 @@ function updateManifest(dateInfo, edition) {
       : edition.mode === "curated"
       ? "深度精编"
       : "中文深读版";
+  const slotTitle = dateInfo.isWeekend ? "周末汇总" : "今日十大焦点";
   const entry = {
     date: dateInfo.iso,
-    label: `${dateInfo.iso} · 今日十大焦点（${modeTag}）`,
+    label: `${dateInfo.iso} · ${slotTitle}（${modeTag}）`,
     mode: edition.mode,
+    ...(dateInfo.isWeekend ? { isWeekend: true } : {}),
     count: edition.events.length,
-    file: `data/${dateInfo.iso}.json`
+    file: `data/${dateInfo.fileName}`
   };
   const filtered = (manifest.editions || [])
     .filter((e) => e.date !== dateInfo.iso)
@@ -1170,7 +1199,7 @@ function updateManifest(dateInfo, edition) {
 
 async function main() {
   const dateInfo = getBeijingDateStr();
-  const targetFile = path.join(DATA_DIR, `${dateInfo.iso}.json`);
+  const targetFile = path.join(DATA_DIR, dateInfo.fileName);
 
   if (!FORCE && fs.existsSync(targetFile)) {
     try {

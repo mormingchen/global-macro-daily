@@ -443,5 +443,37 @@ window.MACRO_GLOSSARY = [
     category: "地缘与贸易",
     definition: "阿根廷自 2009 年起在大选年 8 月举行的全民公开同步强制初选制度，常被视为大选终局前的全国压力测试。",
     macroMeaning: "历史上多次出现 PASO 初选爆冷触发阿根廷比索与主权债单日崩盘；暂停 2027 年 PASO 显著降低了阿根廷资产的提前政治波动风险。"
+  },
+  {
+    term: "经常账户赤字",
+    aliases: ["经常账户", "经常账户余额", "经常账户赤字"],
+    en: "Current Account Balance / Deficit",
+    category: "货币与财政",
+    definition: "衡量一国对外货物贸易、服务贸易、投资收益与单边转移收支总净额的核心国际收支指标；支出大于收入即为赤字。",
+    macroMeaning: "美国经常账户赤字意外收窄会减轻美元的结构性抛压，往往在短期内提振美元指数（DXY）并对黄金与非美货币构成压制。"
+  },
+  {
+    term: "HBM (高带宽内存)",
+    aliases: ["HBM", "高带宽内存"],
+    en: "High Bandwidth Memory",
+    category: "科技与资本",
+    definition: "通过 3D 堆叠技术与 AI 算力芯片（如英伟达 GPU）紧耦合封装的超高速内存芯片，全球产能高度集中于 SK 海力士、三星与美光三大巨头。",
+    macroMeaning: "HBM 是 AI 算力集群最稀缺的瓶颈环节之一，其供需与价格周期直接主导全球存储芯片巨头盈利与资本开支方向。"
+  },
+  {
+    term: "看守秘书长",
+    aliases: ["看守秘书长", "看守掌门"],
+    en: "UN Caretaker Secretary-General",
+    category: "地缘与贸易",
+    definition: "当联合国安理会五大常任理事国在现秘书长任期届满前无法就正式继任者达成一致时，临时委任资深官员代管联合国日常运转的过渡安排。",
+    macroMeaning: "自 1961 年以来首次重现看守机制，反映大国否决权博弈已严重制约战后多边机构的高层治理与突发危机调停能力。"
+  },
+  {
+    term: "UNDOF",
+    aliases: ["UNDOF", "联合国脱离接触观察员部队"],
+    en: "United Nations Disengagement Observer Force",
+    category: "地缘与贸易",
+    definition: "自 1974 年起驻扎在叙利亚与以色列之间戈兰高地隔离区的联合国维和部队，负责监督停火与维持非军事缓冲区。",
+    macroMeaning: "UNDOF 哨所安全状况是观察叙以边境是否失控的晴雨表；一旦国际维和人员频遭伤亡，缓冲区的威慑隔离功能将实质失效。"
   }
 ];

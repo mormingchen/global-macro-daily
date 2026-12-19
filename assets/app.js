@@ -321,7 +321,11 @@
               migrated = true;
               continue;
             }
-            if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && Array.isArray(v.events)) {
+            if (
+              (/^\d{4}-\d{2}-\d{2}(?:~(?:\d{2}-\d{2}|\d{2}))?$/.test(k)) &&
+              v &&
+              Array.isArray(v.events)
+            ) {
               cleaned[k] = v;
             }
           }
@@ -337,44 +341,58 @@
   function saveLiveEdition(edition) {
     const canonicalDate = String(edition.date || "").replace(/-live$/, "");
     edition.date = canonicalDate;
+    const isWeekend = Boolean(edition.isWeekend || canonicalDate.includes("~"));
     state.liveEditions[canonicalDate] = edition;
     state.editionCache[canonicalDate] = edition;
 
-    // 同步原地更新 manifest 中对应当日的条目（若不存在则插入一次，绝不产生重复 tab）
+    // 同步原地更新 manifest 中对应当日/本周末的条目（绝不产生重复 tab）
     const timeTag = edition.updatedTimeStr ? `刚刚更新 ${edition.updatedTimeStr}` : "实时已更新";
-    const modeLabel = edition.mode === "live-gemini" ? `AI 深度版 · ${timeTag}` : `实时中文版 · ${timeTag}`;
+    const modeLabel =
+      edition.mode === "curated"
+        ? `深度精编 · 已同步 ${edition.updatedTimeStr || ""}`.trim()
+        : edition.mode === "live-gemini" || edition.mode === "gemini" || edition.mode === "ai"
+        ? `AI 深度版 · ${timeTag}`
+        : `实时中文版 · ${timeTag}`;
+    const slotTitle = isWeekend ? "周末汇总" : "今日十大焦点";
     const existingIdx = state.editionsManifest.findIndex((m) => m.date === canonicalDate);
     if (existingIdx !== -1) {
       state.editionsManifest[existingIdx] = {
         ...state.editionsManifest[existingIdx],
-        label: `${canonicalDate} · 今日十大焦点（${modeLabel}）`,
+        label: `${canonicalDate} · ${slotTitle}（${modeLabel}）`,
         mode: edition.mode,
+        isWeekend,
         count: edition.events.length
       };
     } else {
       state.editionsManifest.unshift({
         date: canonicalDate,
-        label: `${canonicalDate} · 今日十大焦点（${modeLabel}）`,
+        label: `${canonicalDate} · ${slotTitle}（${modeLabel}）`,
         mode: edition.mode,
+        isWeekend,
         count: edition.events.length,
         file: `data/${canonicalDate}.json`
       });
     }
 
-    // Keep up to 5 latest local live editions
-    const keys = Object.keys(state.liveEditions).sort().reverse().slice(0, 5);
-    const trimmed = {};
-    keys.forEach((k) => { trimmed[k] = state.liveEditions[k]; });
-    state.liveEditions = trimmed;
+    // Keep up to 5 latest local live editions (skip persisting curated cloud copies into live cache)
+    if (edition.mode && edition.mode.startsWith("live")) {
+      const keys = Object.keys(state.liveEditions).sort().reverse().slice(0, 5);
+      const trimmed = {};
+      keys.forEach((k) => { trimmed[k] = state.liveEditions[k]; });
+      state.liveEditions = trimmed;
+    } else {
+      delete state.liveEditions[canonicalDate];
+    }
     try {
-      localStorage.setItem(STORAGE_LIVE, JSON.stringify(trimmed));
+      localStorage.setItem(STORAGE_LIVE, JSON.stringify(state.liveEditions));
     } catch (_) {}
   }
 
   function renderDateOptions() {
-    // 按标准日期 YYYY-MM-DD 严格去重，每个日期只保留唯一一个 tab 选项
+    // 按标准日期（工作日 YYYY-MM-DD / 周末合并 YYYY-MM-DD~DD）严格去重
     const byDate = new Map();
-    const todayIso = window.GlobalMacroUpdater?.getBeijingDateInfo?.().iso || "";
+    const todayInfo = window.GlobalMacroUpdater?.getBeijingDateInfo?.() || {};
+    const todayIso = todayInfo.iso || "";
 
     for (const item of state.editionsManifest) {
       const dateKey = String(item.date || "").replace(/-live$/, "");
@@ -382,18 +400,25 @@
       byDate.set(dateKey, {
         value: dateKey,
         mode: item.mode,
+        isWeekend: Boolean(item.isWeekend || dateKey.includes("~")),
         rawLabel: item.label
       });
     }
 
     for (const [dateKey, ed] of Object.entries(state.liveEditions)) {
       const cleanKey = dateKey.replace(/-live$/, "");
+      const existing = byDate.get(cleanKey);
+      const remoteIsDeep = existing && ["curated", "gemini", "ai", "github-models"].includes(existing.mode);
+      if (remoteIsDeep && ed.mode === "live-rss") continue;
+      const isWeekend = Boolean(ed.isWeekend || cleanKey.includes("~"));
       const timeTag = ed.updatedTimeStr ? `已更新 ${ed.updatedTimeStr}` : "实时更新";
       const modeTag = ed.mode === "live-gemini" ? `AI 深度 · ${timeTag}` : `中文实时 · ${timeTag}`;
+      const slotTitle = isWeekend ? "周末汇总" : cleanKey === todayIso ? "今日十大焦点" : "历史归档";
       byDate.set(cleanKey, {
         value: cleanKey,
         mode: ed.mode,
-        rawLabel: `${cleanKey} · ${cleanKey === todayIso ? "今日十大焦点" : "历史归档"}（${modeTag}）`
+        isWeekend,
+        rawLabel: `${cleanKey} · ${slotTitle}（${modeTag}）`
       });
     }
 
@@ -403,7 +428,6 @@
     const options = sortedDates.map((d) => {
       const info = byDate.get(d);
       let label = info.rawLabel || d;
-      // 避免非最新日期仍显示“今日”字样
       if (d !== latestDate && d !== todayIso) {
         label = label.replace("今日十大焦点", "历史归档");
       }
@@ -421,6 +445,33 @@
     if (!res.ok) throw new Error("Failed to load archive index");
     const data = await res.json();
     state.editionsManifest = Array.isArray(data.editions) ? data.editions : [];
+
+    // 自动清理已被云端深度精编版/周末汇总覆盖的旧本地浅层 live-rss 缓存，防止用户继续看到旧低质缓存
+    let purged = false;
+    for (const item of state.editionsManifest) {
+      if (!["curated", "gemini", "ai", "github-models"].includes(item.mode)) continue;
+      if (state.liveEditions[item.date]?.mode === "live-rss") {
+        delete state.liveEditions[item.date];
+        purged = true;
+      }
+      // 若云端已有周末汇总（如 2026-12-19~20），同步清理拆分的周六/周日浅层缓存
+      const wm = String(item.date || "").match(/^(\d{4}-\d{2})-(\d{2})~(?:(\d{2})-)?(\d{2})$/);
+      if (wm) {
+        const satKey = `${wm[1]}-${wm[2]}`;
+        const sunKey = wm[3] ? `${wm[1].slice(0, 4)}-${wm[3]}-${wm[4]}` : `${wm[1]}-${wm[4]}`;
+        for (const k of [satKey, sunKey]) {
+          if (state.liveEditions[k]?.mode === "live-rss") {
+            delete state.liveEditions[k];
+            purged = true;
+          }
+        }
+      }
+    }
+    if (purged) {
+      try {
+        localStorage.setItem(STORAGE_LIVE, JSON.stringify(state.liveEditions));
+      } catch (_) {}
+    }
     return data;
   }
 

@@ -1,10 +1,25 @@
 {
-  "latest": "2026-12-17",
-  "updatedAt": "2026-12-17T16:25:00Z",
+  "latest": "2026-12-19~20",
+  "updatedAt": "2026-12-19T16:25:00Z",
   "editions": [
     {
+      "date": "2026-12-19~20",
+      "label": "2026-12-19~20 · 周末汇总（深度精编）",
+      "mode": "curated",
+      "isWeekend": true,
+      "count": 6,
+      "file": "data/2026-12-19-weekend.json"
+    },
+    {
+      "date": "2026-12-18",
+      "label": "2026-12-18 · 历史归档（深度精编）",
+      "mode": "curated",
+      "count": 10,
+      "file": "data/2026-12-18.json"
+    },
+    {
       "date": "2026-12-17",
-      "label": "2026-12-17 · 今日十大焦点（深度精编）",
+      "label": "2026-12-17 · 历史归档（深度精编）",
       "mode": "curated",
       "count": 10,
       "file": "data/2026-12-17.json"

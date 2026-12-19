@@ -49,10 +49,41 @@
     const dd = String(bjt.getUTCDate()).padStart(2, "0");
     const hh = String(bjt.getUTCHours()).padStart(2, "0");
     const mi = String(bjt.getUTCMinutes()).padStart(2, "0");
+    const dow = bjt.getUTCDay();
     const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    const rawIso = `${yyyy}-${mm}-${dd}`;
+
+    // 周六与周日自动合并为同一个「周末汇总」标签页（如 2026-12-19~20）
+    if (dow === 6 || dow === 0) {
+      const sat = new Date(bjt.getTime() - (dow === 0 ? 86400000 : 0));
+      const sun = new Date(sat.getTime() + 86400000);
+      const sy = sat.getUTCFullYear();
+      const sm = String(sat.getUTCMonth() + 1).padStart(2, "0");
+      const sd = String(sat.getUTCDate()).padStart(2, "0");
+      const em = String(sun.getUTCMonth() + 1).padStart(2, "0");
+      const ed = String(sun.getUTCDate()).padStart(2, "0");
+      const weekendKey = sm === em ? `${sy}-${sm}-${sd}~${ed}` : `${sy}-${sm}-${sd}~${em}-${ed}`;
+      const weekendDisplay =
+        sm === em
+          ? `${sy}年${sm}月${sd}日–${ed}日 · 周末汇总`
+          : `${sy}年${sm}月${sd}日–${em}月${ed}日 · 周末汇总`;
+      return {
+        iso: weekendKey,
+        rawIso,
+        isWeekend: true,
+        fileName: `${sy}-${sm}-${sd}-weekend.json`,
+        displayDate: weekendDisplay,
+        timeStr: `${hh}:${mi}`,
+        nowIso: now.toISOString()
+      };
+    }
+
     return {
-      iso: `${yyyy}-${mm}-${dd}`,
-      displayDate: `${yyyy}年${mm}月${dd}日 · ${weekdays[bjt.getUTCDay()]}`,
+      iso: rawIso,
+      rawIso,
+      isWeekend: false,
+      fileName: `${rawIso}.json`,
+      displayDate: `${yyyy}年${mm}月${dd}日 · ${weekdays[dow]}`,
       timeStr: `${hh}:${mi}`,
       nowIso: now.toISOString()
     };
@@ -478,21 +509,22 @@
           globalMacro: macroPerspective,
           economicFinance: financePerspective
         },
-        plainLanguage: `说白了，今天全球热议的这件事核心就是“${item.zhTitle}”。${lead.length > 130 ? lead.slice(0, 130) + "。" : lead} 这类「${item.category}」一线变动往往会通过物价、汇率、股市情绪或行业趋势，逐步影响到普通人的消费与投资选择。`,
+        plainLanguage: `从普通人视角看，“${item.zhTitle}”的核心脉络在于：${lead.length > 135 ? lead.slice(0, 135) + "。" : lead} 这类「${item.category}」变动往往会通过物价、汇率、股市情绪或行业趋势，逐步传导至日常生活与投资决策。`,
         sources
       };
     });
 
     return {
       date: dateInfo.iso,
+      isWeekend: Boolean(dateInfo.isWeekend),
       displayDate: `${dateInfo.displayDate} · ${dateInfo.timeStr} 更新`,
-      editionTitle: "全球宏观 · 每日十大焦点看板",
+      editionTitle: dateInfo.isWeekend ? "全球宏观 · 周末十大焦点汇总" : "全球宏观 · 每日十大焦点看板",
       mode: "live-rss",
       updatedAt: dateInfo.nowIso,
       updatedTimeStr: dateInfo.timeStr,
-      editorNote: `已于北京时间 ${dateInfo.timeStr} 原地更新今日（${dateInfo.iso}）十大中文焦点，深度提取自 ${outletsUsed.join("、")} 完整报道与高清实拍图，覆盖地缘政治、经济金融、科技 AI 与娱乐文化。`,
+      editorNote: `已于北京时间 ${dateInfo.timeStr} 原地更新${dateInfo.isWeekend ? `本周末（${dateInfo.iso}）合并汇总` : `今日（${dateInfo.iso}）十大中文焦点`}，提取自 ${outletsUsed.join("、")} 完整报道与高清实拍图，覆盖地缘政治、经济金融、科技 AI 与娱乐文化。`,
       marketPulse: [
-        { label: "当日同步", value: `${dateInfo.timeStr} BJT`, delta: `${outletsUsed.length} 大媒体正文直连`, tone: "positive" },
+        { label: dateInfo.isWeekend ? "周末汇总" : "当日同步", value: `${dateInfo.timeStr} BJT`, delta: `${outletsUsed.length} 大媒体正文直连`, tone: "positive" },
         { label: "语言模式", value: "全中文深读", delta: "专有术语保留", tone: "neutral" },
         { label: "高清实拍", value: `${events.length} 张高清图`, delta: "自动升级 1024px+", tone: "neutral" }
       ],
