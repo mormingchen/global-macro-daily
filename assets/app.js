@@ -1132,10 +1132,13 @@ ${sourcesMd}
           try { localStorage.setItem(STORAGE_LIVE, JSON.stringify(state.liveEditions)); } catch (_) {}
           state.editionCache[result.liveEdition.date] = result.liveEdition;
           const idx = state.editionsManifest.findIndex((m) => m.date === result.liveEdition.date);
+          const isWeekendEd = Boolean(result.liveEdition.isWeekend || String(result.liveEdition.date).includes("~"));
           if (idx !== -1 && result.liveEdition.updatedTimeStr) {
             state.editionsManifest[idx] = {
               ...state.editionsManifest[idx],
-              label: `${result.liveEdition.date} · 今日十大焦点（深度精编 · 已同步 ${result.liveEdition.updatedTimeStr}）`
+              label: isWeekendEd
+                ? `${result.liveEdition.date} · 周末汇总（深度精编 · 已同步 ${result.liveEdition.updatedTimeStr}）`
+                : `${result.liveEdition.date} · 今日十大焦点（深度精编 · 已同步 ${result.liveEdition.updatedTimeStr}）`
             };
           }
         } else {
@@ -1145,11 +1148,14 @@ ${sourcesMd}
         state.currentEdition = result.liveEdition;
         state.selectedRank = 1;
         renderAll();
+        const evCount = result.liveEdition.events.length;
+        const isWeekendLabel = Boolean(result.liveEdition.isWeekend || String(result.liveEdition.date).includes("~"));
+        const dayTitle = isWeekendLabel ? `本周末（${result.liveEdition.date}）周末汇总` : `今日（${result.liveEdition.date}）`;
         const modeDesc = result.syncedDeep
-          ? `已原地同步今日（${result.liveEdition.date}）最新深度精编版（10 条含完整事实数据与高清实拍）！`
+          ? `已原地同步${dayTitle}最新深度精编版（${evCount} 条含完整事实数据与高清实拍）！`
           : result.liveEdition.mode === "live-gemini"
-          ? `已原地更新今日（${result.liveEdition.date}）AI 中文深度焦点！`
-          : `已原地更新今日（${result.liveEdition.date}）${result.liveEdition.events.length} 条中文深读实拍焦点！`;
+          ? `已原地更新${dayTitle} AI 中文深度焦点！`
+          : `已原地更新${dayTitle} ${evCount} 条中文深读实拍焦点！`;
         showToast(modeDesc, "success", 4600);
       } else {
         // Reload latest remote manifest edition
